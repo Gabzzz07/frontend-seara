@@ -1,69 +1,140 @@
+
 import Image from "next/image";
+
+function Header() {
+  return (
+    <header className="flex h-[80px] w-full items-center bg-[#231f20] px-[84px] text-base font-bold text-white font-sans">
+  {/* Logo à esquerda */}
+  <a href="/" className="shrink-0">
+    <Image
+      src="/logo-catskillet.png"
+      alt="Catskillet"
+      width={65}
+      height={47}
+      priority
+      className="h-[47px] w-[65px] object-contain"
+    />
+  </a>
+
+  {/* Menu */}
+  <nav className="ml-[55px] flex items-center gap-4 whitespace-nowrap uppercase tracking-[1px]">
+    <a href="#inicio">Início</a>
+    <a href="#como-participar">Como participar</a>
+    <a href="#premios">Prêmios</a>
+    <a href="#produtos">Produtos participantes</a>
+    <a href="#regulamento">Regulamento</a>
+  </nav>
+
+  {/* Botões no canto direito */}
+  <div className="ml-auto flex shrink-0 items-center gap-6 uppercase tracking-[1px]">
+    <a
+      href="#participar"
+      className="rounded-full bg-[#ff453f] px-6 py-2"
+    >
+      Participar
+    </a>
+    <a href="#login">Entrar</a>
+  </div>
+</header>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="min-h-screen bg-[#231f20] text-white">
+      <Header />
+
+      <section id="inicio" className="w-full">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          
+          src="/Mask%20group.png"
+          alt="Promoção Catskillet: Te leva pro VIP"
+          width={1632}
+          height={920}
           priority
+          className="h-auto w-full"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      <section
+  id="como-participar"
+  className="min-h-[500px] bg-[#FC473D] px-6 py-8 text-white"
+>
+  <h2 className="mb-20 text-center font-sans text-3xl font-black uppercase tracking-[1px]">
+    Veja como participar
+  </h2>
+
+  <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-16 md:grid-cols-3">
+
+    {/* PASSO 1 */}
+    <div className="relative flex flex-col items-center">
+      <div className="relative flex min-h-[180px] w-full max-w-[320px] flex-col items-center justify-center rounded-lg border-[3px] border-white px-4 pt-6 text-center">
+        <span className="absolute -top-12 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-[#FF5700] text-4xl font-black">
+          1
+        </span>
+
+        <h3 className="text-3xl font-black uppercase">
+          Compre
+        </h3>
+
+        <p className="text-lg font-bold uppercase leading-tight font-sans">
+          Produtos Cats
+        </p>
+
+        {/* Imagem dos produtos entraremos aqui depois */}
+      </div>
+
+      <a
+        href="#produtos"
+        className="mt-4 text-sm font-bold uppercase underline underline-offset-4 font-sans"
+      >
+        Compre agora
+      </a>
     </div>
+
+    {/* PASSO 2 */}
+    <div className="relative flex flex-col items-center">
+      <div className="relative flex min-h-[180px] w-full max-w-[320px] flex-col items-center justify-center rounded-lg border-[3px] border-white px-4 pt-6 text-center">
+        <span className="absolute -top-12 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-[#FF5700] text-4xl font-black">
+          2
+        </span>
+
+        <h3 className="text-3xl font-black uppercase font-sans">
+          Cadastre
+        </h3>
+
+        <p className="text-base font-bold uppercase leading-tight font-sans">
+          Seu cupom no site
+          <br />
+          ou pelo WhatsApp
+        </p>
+
+        {/* Ilustração do navegador entraremos aqui depois */}
+      </div>
+    </div>
+
+    {/* PASSO 3 */}
+    <div className="relative flex flex-col items-center">
+      <div className="relative flex min-h-[180px] w-full max-w-[320px] flex-col items-center justify-center rounded-lg border-[3px] border-white px-4 text-center">
+        <span className="absolute -top-12 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-[#FF5700] text-4xl font-black">
+          3
+        </span>
+
+        <h3 className="text-2xl font-black uppercase font-sans">
+          E concorra!
+        </h3>
+
+        <p className="mt-3 text-lg font-black uppercase leading-tight font-sans">
+          A prêmios e milhares
+          <br />
+          de chances de ganhar
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+    </main>
   );
 }
