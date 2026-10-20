@@ -9,20 +9,24 @@ import {
   FaLinkedinIn,
 } from "react-icons/fa6";
 import Header from "./Header";
-import Hero from "./Hero"; 
+import Hero from "./Hero";
+import Regulamento from "./Rules";
+import Faq from "./Faq";
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#231f20] text-white">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
       <Header />
 
       {/* INÍCIO */}
-      <Hero />
+      <div id="inicio" className="scroll-mt-20 pt-[80px]">
+        <Hero />
+      </div>
 
       {/* COMO PARTICIPAR */}
       <section
         id="como-participar"
-        className="bg-[#FC473D] px-4 py-12 sm:px-6 md:py-16"
+        className="scroll-mt-20 bg-[#FC473D] px-4 py-12 sm:px-6 md:py-16"
       >
         <h2 className="mb-20 text-center text-3xl font-black uppercase tracking-[1px] sm:text-4xl xl:mb-36">
           Veja como participar
@@ -135,7 +139,7 @@ export default function Home() {
       </section>
 
       {/* PRODUTOS PARTICIPANTES */}
-      <section id="produtos" className="relative w-full overflow-hidden">
+      <section id="produtos" className="relative w-full scroll-mt-20 overflow-hidden">
         {/* Fundo + bancada */}
         <Image
           src="/fundo-bancada.png"
@@ -160,6 +164,12 @@ export default function Home() {
         />
       </section>
 
+      {/* REGULAMENTO */}
+      <Regulamento />
+
+      {/* FAQ */}
+      <Faq />
+
       {/* RODAPÉ */}
       <footer className="px-4 py-10 sm:px-6">
         {/* Redes sociais */}
@@ -175,7 +185,7 @@ export default function Home() {
           ].map(({ label, href, Icon }) => (
             <a
               key={label}
-              href={href}
+              href={label}
               aria-label={label}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF453F]"
             >

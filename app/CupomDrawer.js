@@ -1,0 +1,269 @@
+"use client";
+
+import { useState } from "react";
+import { 
+  FaXmark, 
+  FaTrash, 
+  FaArrowUpFromBracket, 
+  FaMinus, 
+  FaPlus, 
+  FaCircleInfo, 
+  FaCircleCheck 
+} from "react-icons/fa6";
+
+// Dados simulados para a pesquisa
+const mockProducts = [
+  { id: 1, name: "LASANHA BOLONHESA SEARA 350G", price: 5.22, isAccelerator: false },
+  { id: 2, name: "LASANHA BOLONHESA SEARA 600G", price: 8.50, isAccelerator: false },
+  { id: 3, name: "LASANHA PARISIENSE SEARA 600G", price: 5.22, isAccelerator: false },
+  { id: 4, name: "LASANHA 4 QUEIJOS SEARA 600G", price: 9.00, isAccelerator: false },
+  { id: 5, name: "SALSICHA FRANKFURT SEARA GOURMET 240G", price: 12.00, isAccelerator: true },
+];
+
+// Números da sorte simulados
+const mockLuckyNumbers = Array(8).fill("0000 00000");
+
+export default function CupomDrawer({ open, onClose }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [productToSelect, setProductToSelect] = useState(null);
+  const [quantity, setQuantity] = useState(1);
+  const [addedProducts, setAddedProducts] = useState([]);
+  
+  // Estados das etapas
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [showLuckyNumbers, setShowLuckyNumbers] = useState(false); // Novo estado para os números da sorte
+
+  const filteredProducts = mockProducts.filter((p) =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleSelectProduct = (product) => {
+    setProductToSelect(product);
+    setQuantity(1);
+    setShowDropdown(false);
+    setSearchQuery("");
+  };
+
+  const confirmAddProduct = () => {
+    if (productToSelect) {
+      setAddedProducts([...addedProducts, { ...productToSelect, qty: quantity }]);
+      setProductToSelect(null);
+    }
+  };
+
+  const removeProduct = (indexToRemove) => {
+    setAddedProducts(addedProducts.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const handleFinalizeClick = () => {
+    setShowConfirmation(true);
+  };
+
+  const submitCoupon = () => {
+    setShowConfirmation(false);
+    setIsSuccess(true);
+  };
+
+  const resetForm = () => {
+    setIsSuccess(false);
+    setShowLuckyNumbers(false);
+    setAddedProducts([]);
+    setSearchQuery("");
+  };
+
+  if (!open) return null;
+
+  return (
+    <>
+      {/* Overlay escuro */}
+      <div className="fixed inset-0 z-[60] bg-black/60 transition-opacity" onClick={onClose} />
+
+      {/* DRAWER PRINCIPAL */}
+      <div className="fixed right-0 top-0 z-[70] flex h-full w-full max-w-[500px] flex-col bg-[#F2F2F2] shadow-2xl overflow-y-auto">
+        
+        {!isSuccess && (
+          <div className="relative bg-[#FC473D] px-8 py-6 text-white shrink-0">
+            <button onClick={onClose} className="absolute right-6 top-6 text-white hover:opacity-80">
+              <FaXmark size={24} />
+            </button>
+            <h2 className="text-xl font-black uppercase tracking-wider">Cadastrar Cupom Fiscal</h2>
+            <p className="mt-1 text-sm font-medium">Aumente as suas chances!</p>
+          </div>
+        )}
+
+        {isSuccess ? (
+          <div className="relative flex h-full flex-col items-center justify-center bg-[#F2F2F2] p-8 text-center">
+            <button onClick={onClose} className="absolute right-6 top-6 text-gray-500 hover:text-black">
+              <FaXmark size={24} />
+            </button>
+
+            <FaCircleCheck className="mb-6 text-[80px] text-[#FC473D]" />
+            
+            <h2 className="mb-12 text-xl font-black uppercase tracking-wider text-[#231f20]">
+              Cupom Fiscal<br />Cadastrado com sucesso
+            </h2>
+
+            <button 
+              onClick={resetForm} 
+              className="mb-6 w-full max-w-[340px] rounded-full bg-[#FC473D] py-4 text-xs font-black uppercase tracking-widest text-white shadow-md hover:scale-105 hover:bg-[#e63c32] transition-all"
+            >
+              Cadastrar novo cupom fiscal
+            </button>
+
+            {/* Alterado para um botão que abre o modal dos números da sorte */}
+            <button 
+              onClick={() => setShowLuckyNumbers(true)} 
+              className="text-xs font-black uppercase tracking-wider text-[#231f20] underline underline-offset-4 hover:text-[#FC473D]"
+            >
+              Meus números da sorte
+            </button>
+          </div>
+        ) : (
+          <div className="flex-1 p-8">
+            {/* ... Todo o formulário original continua aqui (Produtos, Inputs, Upload, Botão Cadastrar) ... */}
+            {/* Secção 1: Produtos */}
+            <div className="mb-10 rounded-xl bg-white p-6 shadow-sm">
+              <h3 className="mb-6 text-sm font-black uppercase tracking-wide text-[#231f20]">
+                Encontre o produto Seara que está no seu cupom
+              </h3>
+              <div className="relative mb-6">
+                <label className="absolute -top-2 left-3 bg-white px-1 text-[10px] font-bold text-gray-500">Produto Seara</label>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setShowDropdown(true); }}
+                  onFocus={() => setShowDropdown(true)}
+                  placeholder="Digite aqui o nome do produto"
+                  className="h-12 w-full rounded-md border border-gray-300 bg-transparent px-4 text-sm text-black outline-none focus:border-[#FC473D]"
+                />
+                {showDropdown && searchQuery && (
+                  <div className="absolute left-0 top-full z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
+                    {filteredProducts.map((p) => (
+                      <button key={p.id} onClick={() => handleSelectProduct(p)} className="w-full border-b border-gray-100 px-4 py-3 text-left text-xs font-bold text-gray-700 hover:bg-[#FFD400] hover:text-black">
+                        {p.name}
+                        {p.isAccelerator && <span className="ml-1 text-[#FC473D]">| PRODUTO ACELERADOR • VALE 2X</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {addedProducts.length > 0 ? (
+                <div className="space-y-3">
+                  <h4 className="text-[10px] font-bold uppercase text-gray-500">Produtos Adicionados</h4>
+                  {addedProducts.map((p, idx) => (
+                    <div key={idx} className="relative flex items-center justify-between rounded-md bg-[#A02824] p-3 text-white">
+                      <div>
+                        <p className="text-xs font-bold">{p.name}</p>
+                        <p className="mt-1 text-[10px] text-gray-200">Quantidade: {p.qty} | Preço unitário: R$ {p.price.toFixed(2).replace('.', ',')}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {p.isAccelerator && <span className="rounded bg-[#FFD400] px-2 py-1 text-center text-[8px] font-black text-[#A02824]">PRODUTO<br/>ACELERADOR<br/>...2X</span>}
+                        <button onClick={() => removeProduct(idx)} className="text-white hover:text-gray-300"><FaTrash size={14} /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="border-t border-gray-200 pt-6 text-center text-sm font-medium text-gray-500">Nenhum produto adicionado</div>
+              )}
+            </div>
+
+            {/* Secção 2: Dados do Cupom */}
+            <div>
+              <h3 className="mb-6 text-sm font-black uppercase tracking-wide text-[#231f20]">Informe os dados do cupom fiscal</h3>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <label className="relative block"><span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">CNPJ*</span><input type="text" placeholder="Digite" className="h-12 w-full rounded-md border border-gray-300 bg-transparent px-4 text-sm outline-none focus:border-[#FC473D]" /></label>
+                <label className="relative block"><span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">Data da compra*</span><input type="text" placeholder="Digite" className="h-12 w-full rounded-md border border-gray-300 bg-transparent px-4 text-sm outline-none focus:border-[#FC473D]" /></label>
+              </div>
+              <label className="relative block mb-6"><span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">Número do Cupom Fiscal (COO, SAT, DANFE, Extrato)*</span><input type="text" placeholder="Digite" className="h-12 w-full rounded-md border border-gray-300 bg-transparent px-4 text-sm outline-none focus:border-[#FC473D]" /></label>
+              
+              <button 
+                onClick={handleFinalizeClick}
+                disabled={addedProducts.length === 0}
+                className={`mt-4 h-12 w-full rounded-full text-sm font-black uppercase tracking-wider text-white transition-colors ${addedProducts.length > 0 ? "bg-[#A02824] hover:bg-[#801e1b]" : "bg-gray-400 cursor-not-allowed"}`}
+              >
+                Cadastrar Cupom
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* MODAL: Quantidade */}
+      {productToSelect && !isSuccess && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
+          <div className="relative w-full max-w-[400px] rounded-2xl bg-white p-8 text-center shadow-xl">
+            <button onClick={() => setProductToSelect(null)} className="absolute right-4 top-4 text-gray-400 hover:text-black"><FaXmark size={20} /></button>
+            <h3 className="mb-8 mt-4 text-sm font-black uppercase text-black">{productToSelect.name}</h3>
+            <p className="mb-3 text-xs font-bold text-gray-600">Quantidade</p>
+            <div className="mx-auto flex w-32 items-center justify-between rounded-full border border-gray-200 p-1 mb-8">
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white"><FaMinus size={12} /></button>
+              <span className="text-base font-bold text-black">{String(quantity).padStart(2, '0')}</span>
+              <button onClick={() => setQuantity(quantity + 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white"><FaPlus size={12} /></button>
+            </div>
+            <button onClick={confirmAddProduct} className="h-12 w-full rounded-full bg-[#FC473D] text-sm font-black uppercase text-white hover:bg-[#e63c32]">Adicionar Produto</button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Confirmação */}
+      {showConfirmation && !isSuccess && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4">
+          <div className="relative w-full max-w-[360px] rounded-2xl bg-white px-8 py-10 text-center shadow-xl">
+            <button onClick={() => setShowConfirmation(false)} className="absolute right-4 top-4 text-gray-400 hover:text-black"><FaXmark size={20} /></button>
+            <h3 className="mb-4 text-base font-black uppercase text-[#231f20]">Deseja finalizar o cadastro de cupom?</h3>
+            <p className="mb-8 text-xs leading-relaxed text-gray-600">Caso esteja faltando algo, volte e repita a seleção.<br />Lembre-se! após finalizar o cadastro do cupom você não poderá alterá-lo.</p>
+            <div className="flex flex-col gap-3">
+              <button onClick={() => setShowConfirmation(false)} className="w-full rounded-full bg-[#FC473D] py-3 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#e63c32]">Voltar e refazer seleção</button>
+              <button onClick={submitCoupon} className="w-full rounded-full bg-[#FC473D] py-3 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#e63c32]">Finalizar cadastro de cupom</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Números da Sorte[cite: 16] */}
+      {showLuckyNumbers && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 sm:p-6">
+          <div className="relative flex max-h-[85vh] w-full max-w-[380px] flex-col rounded-lg bg-[#F2F2F2] px-8 py-10 shadow-2xl">
+            {/* Botão de Fechar no topo direito[cite: 16] */}
+            <button onClick={() => setShowLuckyNumbers(false)} className="absolute right-5 top-5 text-gray-500 hover:text-black">
+              <FaXmark size={20} />
+            </button>
+
+            {/* Cabeçalho[cite: 16] */}
+            <h2 className="text-lg font-black uppercase tracking-wide text-[#231f20]">
+              Números da Sorte
+            </h2>
+            <p className="mt-2 text-[13px] text-gray-700">
+              Esses são os números da sorte deste cupom.
+            </p>
+
+            {/* Linha separadora[cite: 16] */}
+            <hr className="my-5 border-gray-300" />
+
+            {/* Lista com scroll caso existam muitos números[cite: 16] */}
+            <div className="flex-1 overflow-y-auto pr-2">
+              <ul className="flex flex-col gap-3 text-[13px] text-gray-600">
+                {mockLuckyNumbers.map((numero, idx) => (
+                  <li key={idx} className="tracking-widest">{numero}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Botão Voltar no rodapé[cite: 16] */}
+            <div className="mt-8 text-center">
+              <button 
+                onClick={() => setShowLuckyNumbers(false)} 
+                className="text-[10px] font-bold uppercase tracking-wider text-gray-500 underline underline-offset-4 hover:text-[#FC473D] transition-colors"
+              >
+                Voltar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

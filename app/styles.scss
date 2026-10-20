@@ -34,4 +34,10 @@ button {
       scale: 1;
     }
   }
+
+html {
+  scroll-padding-top: 80px;
+  scroll-behavior: smooth;
+}
+
 }
