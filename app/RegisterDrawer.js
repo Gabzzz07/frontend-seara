@@ -1,147 +1,128 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Drawer from "./Drawer";
 import Field from "./Field";
-import { maskCpf, maskDate, maskPhone, maskCep } from "./masks";
-
-const emptyForm = {
-  nome: "",
-  email: "",
-  cpf: "",
-  nascimento: "",
-  celular: "",
-  cep: "",
-  cidade: "",
-  estado: "",
-};
+import { maskCpf, maskPhone, maskCep } from "./masks";
 
 export default function RegisterDrawer({ open, onClose, onSuccess, onLogin }) {
-  const [form, setForm] = useState(emptyForm);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [phone, setPhone] = useState("");
+  const [zipCode, setZipCode] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState(""); 
+  const [stateId, setStateId] = useState(""); 
+  
+  const [erro, setErro] = useState("");
+  const firstInputRef = useRef(null);
 
-  // Devolve o onChange de um campo, aplicando a máscara quando houver
-  function update(name, mask = (value) => value) {
-    return (e) => {
-      const value = mask(e.target.value);
-      setForm((prev) => ({ ...prev, [name]: value }));
-    };
-  }
-
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    // TODO: chamar a API de cadastro aqui (dados em "form")
-    onSuccess?.();
+    setErro("");
+    try {
+  localStorage.setItem(
+    "user_profile",
+    JSON.stringify({ email, cpf, phone, zipCode, address, city, stateId })
+  );
+} catch {}
+
+    // Simulando um delay de rede de meio segundo
+    setTimeout(() => {
+      // Finge que o cadastro deu certo: fecha o painel de registo e abre o login
+      onSuccess?.();
+      onLogin?.();
+    }, 500);
   }
 
   return (
     <Drawer
       open={open}
       onClose={onClose}
-      title="Faça seu cadastro"
-      subtitle="Preencha seus dados para participar"
+      title="Crie sua conta"
+      subtitle="Participe e concorra"
       titleId="register-title"
+      initialFocusRef={firstInputRef}
     >
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-1 flex-col px-6 py-8 sm:px-8"
-      >
-        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-          <Field
-            label="Nome completo*"
-            className="sm:col-span-2"
-            type="text"
-            autoComplete="name"
-            placeholder="Digite"
-            required
-            value={form.nome}
-            onChange={update("nome")}
-          />
+      <form onSubmit={handleSubmit} className="flex flex-1 flex-col px-6 py-8 sm:px-8">
+        
+        <Field
+          ref={firstInputRef}
+          label="E-mail*"
+          className="mb-4"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-          <Field
-            label="E-mail*"
-            className="sm:col-span-2"
-            type="email"
-            autoComplete="email"
-            placeholder="Digite"
-            required
-            value={form.email}
-            onChange={update("email")}
-          />
+        <Field
+          label="Senha*"
+          className="mb-4"
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          <Field
-            label="CPF*"
-            className="sm:col-span-2"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="000.000.000-00"
-            required
-            minLength={14}
-            value={form.cpf}
-            onChange={update("cpf", maskCpf)}
-          />
+        <Field
+          label="CPF*"
+          className="mb-4"
+          type="text"
+          required
+          value={cpf}
+          onChange={(e) => setCpf(maskCpf(e.target.value))}
+        />
 
-          <Field
-            label="Data de nascimento*"
-            type="text"
-            inputMode="numeric"
-            autoComplete="bday"
-            placeholder="DD/MM/AAAA"
-            required
-            minLength={10}
-            value={form.nascimento}
-            onChange={update("nascimento", maskDate)}
-          />
-
+        <div className="grid grid-cols-2 gap-4 mb-4">
           <Field
             label="Celular*"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel-national"
-            placeholder="(00) 00000-0000"
+            type="text"
             required
-            minLength={14}
-            value={form.celular}
-            onChange={update("celular", maskPhone)}
+            value={phone}
+            onChange={(e) => setPhone(maskPhone(e.target.value))}
           />
-
           <Field
             label="CEP*"
             type="text"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            placeholder="00000-000"
             required
-            minLength={9}
-            value={form.cep}
-            onChange={update("cep", maskCep)}
-          />
-
-          <Field
-            label="Cidade*"
-            type="text"
-            autoComplete="address-level2"
-            placeholder="Digite"
-            required
-            value={form.cidade}
-            onChange={update("cidade")}
-          />
-
-          <Field
-            label="Estado*"
-            className="sm:col-span-2"
-            type="text"
-            autoComplete="address-level1"
-            placeholder="Digite"
-            required
-            value={form.estado}
-            onChange={update("estado")}
+            value={zipCode}
+            onChange={(e) => setZipCode(maskCep(e.target.value))}
           />
         </div>
 
+        <Field
+          label="Endereço*"
+          className="mb-4"
+          type="text"
+          required
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+        />
+
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <Field
+            label="ID da Cidade*"
+            type="number"
+            required
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+          <Field
+            label="ID do Estado*"
+            type="number"
+            required
+            value={stateId}
+            onChange={(e) => setStateId(e.target.value)}
+          />
+        </div>
+
+        {erro && <p className="mb-4 text-center text-xs font-bold text-red-600">{erro}</p>}
+
         <button
           type="submit"
-          className="mx-auto mt-10 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white"
+          className="mx-auto mt-4 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white hover:bg-[#e63c32] transition-colors"
         >
           Cadastrar
         </button>
@@ -149,10 +130,12 @@ export default function RegisterDrawer({ open, onClose, onSuccess, onLogin }) {
         <p className="mt-auto pt-8 text-center text-xs">
           Já tem cadastro?{" "}
           <button type="button" onClick={onLogin} className="font-bold underline">
-            Entrar
+            Faça login
           </button>
         </p>
       </form>
+
+      
     </Drawer>
   );
 }

@@ -1,87 +1,78 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
-import { FaChevronDown, FaChevronRight } from "react-icons/fa6";
+import Header from "./Header";
+import Footer from "./Footer";
 
-export default function Faq({ faqs = [] }) {
-  // Guarda o índice da pergunta aberta (null fecha todas)
-  const [openIndex, setOpenIndex] = useState(null);
+const LOREM =
+  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud.";
 
-  const toggleItem = (index) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+// Substitua pelas perguntas e respostas reais.
+const faqs = [
+  { q: LOREM, a: LOREM },
+  { q: LOREM, a: LOREM },
+  { q: LOREM, a: LOREM },
+  { q: LOREM, a: LOREM },
+  { q: LOREM, a: LOREM },
+  { q: "Lorem ipsum dolor sit amet", a: LOREM },
+];
 
+export default function Faq() {
   return (
-    <section id="faq" className="w-full scroll-mt-20 bg-[#231f20] px-4 py-16 sm:px-6 xl:px-16">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
-        {/* Card FAQ */}
-        <div className="overflow-hidden rounded-2xl bg-white shadow-xl lg:col-span-7 xl:col-span-8">
-          {/* Topo Vermelho */}
-          <div className="bg-[#FC473D] px-6 py-5 sm:px-10">
-            <h2 className="text-2xl font-black uppercase tracking-wider text-white sm:text-3xl">
-              Dúvidas Frequentes
-            </h2>
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
+      <Header />
+
+      <section className="pt-[80px]">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
+          {/* Cartão */}
+          <div className="w-full overflow-hidden rounded-xl bg-white shadow-lg">
+            <h1 className="bg-[#FC473D] px-6 py-5 text-2xl font-black uppercase tracking-[1px] sm:px-8 sm:text-3xl">
+              Dúvidas frequentes
+            </h1>
+
+            <ul className="divide-y divide-gray-100 px-4 py-4 text-[#231f20] sm:px-8 sm:py-6">
+              {faqs.map(({ q, a }, i) => (
+                <li key={i}>
+                  <details className="group py-3" open={i === 0}>
+                    <summary className="flex cursor-pointer list-none items-start gap-3 text-xs font-bold leading-snug marker:content-none [&::-webkit-details-marker]:hidden sm:text-sm">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="mt-0.5 h-4 w-4 shrink-0 -rotate-90 transition-transform group-open:rotate-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                      <span>
+                        {i + 1}. {q}
+                      </span>
+                    </summary>
+                    <p className="mt-2 pl-7 text-xs leading-relaxed text-[#231f20]/80 sm:text-sm">
+                      {a}
+                    </p>
+                  </details>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Lista com as dúvidas cadastradas pelo admin */}
-          <div className="divide-y divide-gray-100 p-6 sm:p-10">
-            {faqs.length > 0 ? (
-              faqs.map((faq, index) => {
-                const isOpen = openIndex === index;
-                // Lê independente de o back enviar em português ou inglês
-                const pergunta = faq.pergunta || faq.question || faq.titulo;
-                const resposta = faq.resposta || faq.answer || faq.conteudo;
-
-                return (
-                  <div key={faq.id || index} className="py-4 first:pt-0 last:pb-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleItem(index)}
-                      className="flex w-full items-start gap-3 text-left font-bold text-[#231f20] transition-colors hover:text-[#FC473D]"
-                    >
-                      {/* Seta pequena fixa à esquerda */}
-                      <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center text-[#231f20]">
-                        {isOpen ? (
-                          <FaChevronDown className="h-3 w-3" />
-                        ) : (
-                          <FaChevronRight className="h-3 w-3" />
-                        )}
-                      </span>
-
-                      <span className="text-sm font-bold leading-snug sm:text-base">
-                        {pergunta}
-                      </span>
-                    </button>
-
-                    {/* Resposta exibida ao expandir */}
-                    {isOpen && resposta && (
-                      <div className="ml-7 mt-2 text-xs leading-relaxed text-gray-600 sm:text-sm">
-                        <p className="whitespace-pre-line">{resposta}</p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            ) : (
-              <p className="py-6 text-center text-sm text-gray-400">
-                Nenhuma dúvida frequente cadastrada no momento.
-              </p>
-            )}
+          {/* Geladeira */}
+          <div className="flex justify-center">
+            <Image
+              src="/geladas-vip.png"
+              alt="Geladeira Catskillet - Te leva pro VIP do Big Brother Brasil"
+              width={520}
+              height={640}
+              priority
+              className="h-auto w-full max-w-[320px] object-contain sm:max-w-[420px] lg:max-w-[520px]"
+            />
           </div>
         </div>
+      </section>
 
-        {/* Destaque VIP / Geladeira */}
-        <div className="flex flex-col items-center justify-center lg:col-span-5 xl:col-span-4">
-          <Image
-            src="/hero-vip.png"
-            alt="Destaque VIP da Promoção"
-            width={420}
-            height={520}
-            className="h-auto w-full max-w-[380px] object-contain"
-          />
-        </div>
-      </div>
-    </section>
+      <Footer />
+    </main>
   );
 }

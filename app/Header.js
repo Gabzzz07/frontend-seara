@@ -1,29 +1,76 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import Image from "next/image";
-import { FaBars, FaXmark } from "react-icons/fa6";
+import Cookies from "js-cookie";
+import {
+  FaBars,
+  FaXmark,
+  FaChevronDown,
+  FaTicket,
+  FaUser,
+  FaRightFromBracket,
+} from "react-icons/fa6";
 import Login from "./Login";
 import RegisterDrawer from "./RegisterDrawer";
-import CupomDrawer from "./CupomDrawer"; // <-- 1. Importe o CupomDrawer
+import CupomDrawer from "./CupomDrawer";
+import ProfileDrawer from "./ProfileDrawer";
+import DadosDrawer from "./DadosDrawer";
 
 const links = [
-  { label: "Início", href: "#inicio" },
-  { label: "Como participar", href: "#como-participar" },
-  { label: "Produtos participantes", href: "#produtos" },
-  { label: "Regulamento", href: "#regulamento" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Início", href: "/" },
+  { label: "Como participar", href: "/#como-participar" },
+  { label: "Produtos participantes", href: "/#produtos" },
+  { label: "Regulamento", href: "/regulamento" },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
-  const [cupomOpen, setCupomOpen] = useState(false); // <-- 2. Estado para o CupomDrawer
+  const [cupomOpen, setCupomOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [dadosOpen, setDadosOpen] = useState(false);
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [userName, setUserName] = useState("Pedro");
+
+  useEffect(() => {
+    const token = Cookies.get("seu_token_de_acesso");
+
+    if (token) {
+      setIsLoggedIn(true);
+
+      const savedName = Cookies.get("user_name");
+      if (savedName) setUserName(savedName);
+    }
+  }, []);
+
+  // Bloqueia a rolagem da página enquanto o menu estiver aberto.
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  function handleLogout() {
+    Cookies.remove("seu_token_de_acesso");
+    Cookies.remove("user_name");
+    setIsLoggedIn(false);
+    window.location.reload();
+  }
 
   const closeLogin = useCallback(() => setLoginOpen(false), []);
   const closeRegister = useCallback(() => setRegisterOpen(false), []);
-  const closeCupom = useCallback(() => setCupomOpen(false), []); // <-- 3. Função para fechar
+  const closeCupom = useCallback(() => setCupomOpen(false), []);
+  const closeProfile = useCallback(() => setProfileOpen(false), []);
+  const closeDados = useCallback(() => setDadosOpen(false), []);
 
   function openLogin() {
     setRegisterOpen(false);
@@ -36,121 +83,281 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 z-50 flex h-[80px] w-full items-center bg-[#231f20] px-4 text-base font-bold sm:px-8 xl:px-[84px]">
-      {/* Logo à esquerda */}
-      <a href="/" className="shrink-0">
-        <Image
-          src="/logo-catskillet.png"
-          alt="Catskillet"
-          width={65}
-          height={47}
-          priority
-          className="h-[47px] w-[65px] object-contain"
-        />
-      </a>
+    <>
+      {/* Cabeçalho */}
+      <header className="fixed left-0 top-0 z-50 flex h-[80px] w-full items-center bg-[#231f20] px-4 text-sm font-bold sm:px-6 xl:px-6 2xl:px-[84px]">
+        <a href="/" className="shrink-0">
+          <Image
+            src="/logo-catskillet.png"
+            alt="Catskillet"
+            width={65}
+            height={47}
+            priority
+            className="h-[47px] w-[65px] object-contain"
+          />
+        </a>
 
-      {/* Menu desktop */}
-      <nav className="ml-[55px] hidden items-center gap-6 whitespace-nowrap uppercase tracking-[1px] xl:flex">
-        {links.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
-        ))}
-      </nav>
-
-      {/* Botões no canto direito */}
-      <div className="ml-auto flex shrink-0 items-center gap-4 uppercase tracking-[1px] xl:gap-6">
-        
-        {/* <-- 4. Botão novo para Cadastrar Cupom --> */}
-        <button
-          type="button"
-          onClick={() => setCupomOpen(true)}
-          className="hidden rounded-full bg-[#ff453f] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:block xl:px-6 xl:text-base"
-        >
-          Cadastrar Cupom
-        </button>
-
-        <button
-          type="button"
-          onClick={openRegister}
-          className="uppercase tracking-[1px] transition-colors hover:text-[#ff453f]"
-        >
-          Participar
-        </button>
-
-        <button
-          type="button"
-          onClick={openLogin}
-          className="hidden uppercase tracking-[1px] transition-colors hover:text-[#ff453f] xl:block"
-        >
-          Entrar
-        </button>
-
-        {/* Botão do menu mobile */}
-        <button
-          type="button"
-          aria-label={open ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="xl:hidden"
-        >
-          {open ? <FaXmark size={28} /> : <FaBars size={28} />}
-        </button>
-      </div>
-
-      {/* Menu mobile */}
-      {open && (
-        <nav className="absolute left-0 top-full flex w-full flex-col gap-5 border-t border-white/10 bg-[#231f20] px-6 pb-6 pt-5 uppercase tracking-[1px] xl:hidden">
+        {/* Navegação desktop */}
+        <nav className="ml-6 hidden items-center gap-3 whitespace-nowrap uppercase tracking-[0.5px] xl:flex 2xl:ml-[55px] 2xl:gap-6 2xl:tracking-[1px]">
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              onClick={() => setOpen(false)}
+              className="transition-colors hover:text-[#FC473D]"
             >
               {link.label}
             </a>
           ))}
-          <button
-            type="button"
-            className="text-left uppercase tracking-[1px]"
-            onClick={() => {
-              setOpen(false);
-              setCupomOpen(true);
-            }}
-          >
-            Cadastrar Cupom
-          </button>
-          <button
-            type="button"
-            className="text-left uppercase tracking-[1px]"
-            onClick={() => {
-              setOpen(false);
-              openLogin();
-            }}
-          >
-            Entrar
-          </button>
         </nav>
+
+        {/* Ações do cabeçalho */}
+        <div className="ml-auto flex shrink-0 items-center gap-4 uppercase tracking-[1px] xl:gap-6">
+          {isLoggedIn ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setCupomOpen(true)}
+                className="hidden rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:block xl:px-6 xl:text-base"
+              >
+                Cadastrar Cupom
+              </button>
+
+              {/* Menu da conta desktop */}
+              <div className="relative hidden xl:block">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center gap-2 uppercase tracking-[1px] text-gray-300 transition-colors hover:text-white"
+                >
+                  Olá, {userName}!
+                  <FaChevronDown
+                    size={12}
+                    className={`transition-transform ${
+                      dropdownOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {dropdownOpen && (
+                  <div className="absolute right-0 top-full mt-6 w-52 overflow-hidden rounded-lg bg-[#332e2f] shadow-xl ring-1 ring-black ring-opacity-5">
+                    <button
+                      type="button"
+                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setProfileOpen(true);
+                      }}
+                    >
+                      <FaTicket size={14} className="shrink-0" />
+                      MEUS CUPONS
+                    </button>
+
+                    <button
+                      type="button"
+                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        setDadosOpen(true);
+                      }}
+                    >
+                      <FaUser size={14} className="shrink-0" />
+                      MEUS DADOS
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                    >
+                      <FaRightFromBracket size={14} className="shrink-0" />
+                      SAIR
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={openRegister}
+                className="rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:px-6 xl:text-base"
+              >
+                Participar
+              </button>
+
+              <button
+                type="button"
+                onClick={openLogin}
+                className="hidden uppercase tracking-[1px] transition-colors hover:text-[#FC473D] xl:block"
+              >
+                Entrar
+              </button>
+            </>
+          )}
+
+          {/* Botão do menu mobile */}
+          <button
+            type="button"
+            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="xl:hidden"
+          >
+            {open ? <FaXmark size={28} /> : <FaBars size={28} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Menu mobile: abre pela direita */}
+      {open && (
+        <div className="fixed inset-0 z-[60] xl:hidden">
+          {/* Fundo escuro: clicar fora fecha o menu */}
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 h-full w-full cursor-default bg-black/60"
+          />
+
+          {/* Painel lateral */}
+          <nav
+            aria-label="Menu mobile"
+            className="absolute bottom-0 right-0 top-0 flex w-[85%] max-w-[360px] flex-col gap-5 overflow-y-auto border-l border-white/10 bg-[#231f20] px-6 pb-8 pt-6 shadow-2xl"
+          >
+            {/* Logo e botão de fechar */}
+            <div className="mb-1 flex min-h-[58px] items-center justify-between border-b border-white/10 pb-5">
+              <a href="/" onClick={() => setOpen(false)}>
+                <Image
+                  src="/logo-catskillet.png"
+                  alt="Catskillet"
+                  width={65}
+                  height={47}
+                  className="h-[47px] w-[65px] object-contain"
+                />
+              </a>
+
+              <button
+                type="button"
+                aria-label="Fechar menu"
+                onClick={() => setOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded border border-white text-white transition-colors hover:bg-white/10"
+              >
+                <FaXmark size={25} />
+              </button>
+            </div>
+
+            {/* Links de navegação */}
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="transition-colors hover:text-[#FC473D]"
+              >
+                {link.label}
+              </a>
+            ))}
+
+            {/* Opções para usuário autenticado */}
+            {isLoggedIn ? (
+              <>
+                <div className="my-2 h-px w-full bg-white/10" />
+
+                <button
+                  type="button"
+                  className="text-left transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    setCupomOpen(true);
+                  }}
+                >
+                  Cadastrar Cupom
+                </button>
+
+                <button
+                  type="button"
+                  className="flex items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    setProfileOpen(true);
+                  }}
+                >
+                  <FaTicket size={14} />
+                  MEUS CUPONS
+                </button>
+
+                <button
+                  type="button"
+                  className="flex items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    setDadosOpen(true);
+                  }}
+                >
+                  <FaUser size={14} />
+                  MEUS DADOS
+                </button>
+
+                <button
+                  type="button"
+                  className="flex items-center gap-3 text-left text-gray-400 transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    handleLogout();
+                  }}
+                >
+                  <FaRightFromBracket size={14} />
+                  SAIR
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="my-2 h-px w-full bg-white/10" />
+
+                <button
+                  type="button"
+                  className="text-left transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    openLogin();
+                  }}
+                >
+                  Entrar
+                </button>
+              </>
+            )}
+          </nav>
+        </div>
       )}
 
-      {/* Painéis laterais */}
+      {/* Drawers */}
       <Login
         open={loginOpen}
         onClose={closeLogin}
         onSuccess={closeLogin}
         onRegister={openRegister}
       />
+
       <RegisterDrawer
         open={registerOpen}
         onClose={closeRegister}
         onSuccess={closeRegister}
         onLogin={openLogin}
       />
-      {/* <-- 5. Instanciar o painel do Cupom aqui em baixo --> */}
-      <CupomDrawer 
-        open={cupomOpen} 
-        onClose={closeCupom} 
+
+      <CupomDrawer open={cupomOpen} onClose={closeCupom} />
+
+      <ProfileDrawer
+        open={profileOpen}
+        onClose={closeProfile}
+        onOpenCupom={() => setCupomOpen(true)}
       />
-    </header>
+
+      <DadosDrawer open={dadosOpen} onClose={closeDados} />
+    </>
   );
 }
