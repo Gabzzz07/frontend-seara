@@ -5,7 +5,7 @@ import Hero from "./Hero";
 
 export default function Home() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#251F21] text-white">
       <Header />
 
       {/* INÍCIO */}

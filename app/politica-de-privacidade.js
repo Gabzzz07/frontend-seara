@@ -7,7 +7,7 @@ const PDF_URL = "/politica-de-privacidade.pdf";
 
 export default function Privacy() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#251F21] text-white">
       <Header />
 
       <section className="pt-[80px]">
@@ -18,7 +18,7 @@ export default function Privacy() {
               Política de privacidade
             </h1>
 
-            <div className="flex flex-col items-center px-4 py-6 text-[#231f20] sm:px-8 sm:py-8">
+            <div className="flex flex-col items-center px-4 py-6 text-[#251F21] sm:px-8 sm:py-8">
               {/* Caixa com o PDF da política de privacidade */}
               <div className="h-[300px] w-full overflow-hidden border border-gray-300 bg-white sm:h-[340px]">
                 <iframe

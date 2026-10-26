@@ -5,7 +5,7 @@ import Footer from "./Footer";
 
 export default function Rules() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#251F21] text-white">
       <Header />
 
       <section className="pt-[80px]">
@@ -16,7 +16,7 @@ export default function Rules() {
               Regulamento
             </h1>
 
-            <div className="flex flex-col items-center px-4 py-6 text-[#231f20] sm:px-8 sm:py-8">
+            <div className="flex flex-col items-center px-4 py-6 text-[#251F21] sm:px-8 sm:py-8">
               {/* Caixa de rolagem com o texto do regulamento */}
               <div className="h-[300px] w-full overflow-y-auto border border-gray-300 bg-white px-5 py-5 text-[11px] leading-relaxed sm:h-[340px] sm:px-8 sm:text-xs">
                 <h2 className="text-center font-bold uppercase underline">

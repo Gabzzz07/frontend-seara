@@ -17,18 +17,19 @@ const faqs = [
 
 export default function Faq() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#231f20] text-white">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#251F21] text-white">
       <Header />
 
       <section className="pt-[80px]">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
+        <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
           {/* Cartão */}
-          <div className="w-full overflow-hidden rounded-xl bg-white shadow-lg">
+          
+        <div className="w-full min-w-0 overflow-hidden rounded-xl bg-white shadow-lg">
             <h1 className="bg-[#FC473D] px-6 py-5 text-2xl font-black uppercase tracking-[1px] sm:px-8 sm:text-3xl">
               Dúvidas frequentes
             </h1>
 
-            <ul className="divide-y divide-gray-100 px-4 py-4 text-[#231f20] sm:px-8 sm:py-6">
+            <ul className="divide-y divide-gray-100 px-4 py-4 text-[#251F21] sm:px-8 sm:py-6">
               {faqs.map(({ q, a }, i) => (
                 <li key={i}>
                   <details className="group py-3" open={i === 0}>
@@ -49,7 +50,7 @@ export default function Faq() {
                         {i + 1}. {q}
                       </span>
                     </summary>
-                    <p className="mt-2 pl-7 text-xs leading-relaxed text-[#231f20]/80 sm:text-sm">
+                    <p className="mt-2 pl-7 text-xs leading-relaxed text-[#251F21]/80 sm:text-sm">
                       {a}
                     </p>
                   </details>

@@ -18,7 +18,7 @@ export default function Field({
   return (
     <label className={`relative block ${className}`}>
       {label && (
-        <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] text-[#231f20]/70 z-10">
+        <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] text-[#251F21]/70 z-10">
           {label}
         </span>
       )}
@@ -26,7 +26,7 @@ export default function Field({
       <input
         {...inputProps}
         type={currentType}
-        className={`h-12 w-full rounded-md border border-[#231f20]/50 bg-transparent px-4 text-sm text-[#231f20] outline-none focus:border-[#FC473D] focus:ring-1 focus:ring-[#FC473D] ${
+        className={`h-12 w-full rounded-md border border-[#251F21]/50 bg-transparent px-4 text-sm text-[#251F21] outline-none focus:border-[#FC473D] focus:ring-1 focus:ring-[#FC473D] ${
           isPassword ? "pr-10" : ""
         }`}
       />
@@ -35,7 +35,7 @@ export default function Field({
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#231f20]/60 hover:text-[#231f20] transition-colors"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#251F21]/60 hover:text-[#251F21] transition-colors"
           tabIndex={-1}
           aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
         >

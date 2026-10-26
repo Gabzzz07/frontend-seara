@@ -7,9 +7,9 @@ import {
   FaArrowUpFromBracket, 
   FaMinus, 
   FaPlus, 
-  FaCircleInfo, 
   FaCircleCheck 
 } from "react-icons/fa6";
+import { maskCnpj, maskDate, maskNumber } from "./masks";
 
 const mockProducts = [
   { id: 1, name: "Lasanha Bolonhesa Seara 350g", price: 5.22, isAccelerator: false },
@@ -20,6 +20,14 @@ const mockProducts = [
 ];
 
 const mockLuckyNumbers = Array(8).fill("0000 00000");
+
+// Estilo único dos campos do formulário
+const inputClass =
+  "h-10 w-full rounded-md border border-gray-300 bg-white px-4 text-sm font-medium outline-none " +
+  "placeholder:text-xs placeholder:font-normal placeholder:text-gray-500 placeholder:[-webkit-text-fill-color:#6b7280] " +
+  "focus:border-[#FC473D]";
+
+const MAX_FILE_MB = 8;
 
 export default function CupomDrawer({ open, onClose }) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,6 +40,7 @@ export default function CupomDrawer({ open, onClose }) {
   const [dataCompra, setDataCompra] = useState("");
   const [numeroCupom, setNumeroCupom] = useState("");
   const [cupomFile, setCupomFile] = useState(null);
+  const [fileError, setFileError] = useState("");
   const fileInputRef = useRef(null);
   
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -78,14 +87,24 @@ export default function CupomDrawer({ open, onClose }) {
     setDataCompra("");
     setNumeroCupom("");
     setCupomFile(null);
+    setFileError("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleFileChange = (e) => {
-    setCupomFile(e.target.files?.[0] ?? null);
+    const file = e.target.files?.[0] ?? null;
+    if (file && file.size > MAX_FILE_MB * 1024 * 1024) {
+      setCupomFile(null);
+      setFileError(`O arquivo deve ter no máximo ${MAX_FILE_MB}MB.`);
+      e.target.value = "";
+      return;
+    }
+    setFileError("");
+    setCupomFile(file);
   };
 
   const removeFile = () => {
+    setFileError("");
     setCupomFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -102,10 +121,12 @@ export default function CupomDrawer({ open, onClose }) {
         
         {!isSuccess && (
           <div className="relative bg-[#FC473D] px-8 py-6 text-white shrink-0">
-            <button type="button" onClick={onClose} className="absolute right-6 top-6 text-white hover:opacity-80">
-              <FaXmark size={24} />
+            <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-6 top-6 text-white hover:opacity-80">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 5l14 14M19 5L5 19" />
+              </svg>
             </button>
-            <h2 className="text-xl font-black uppercase tracking-wider">Cadastrar Cupom</h2>
+            <h2 className="text-xl font-black uppercase tracking-wider">Cadastrar Cupom Fiscal</h2>
             <p className="mt-1 text-sm font-medium">Aumente as suas chances!</p>
           </div>
         )}
@@ -118,7 +139,7 @@ export default function CupomDrawer({ open, onClose }) {
 
             <FaCircleCheck className="mb-6 text-[80px] text-[#FC473D]" />
             
-            <h2 className="mb-12 text-xl font-black uppercase tracking-wider text-[#231f20]">
+            <h2 className="mb-12 text-xl font-black uppercase tracking-wider text-[#251F21]">
               Cupom Fiscal<br />Cadastrado com sucesso
             </h2>
 
@@ -133,17 +154,21 @@ export default function CupomDrawer({ open, onClose }) {
             <button 
               type="button"
               onClick={() => setShowLuckyNumbers(true)} 
-              className="text-xs font-black uppercase tracking-wider text-[#231f20] underline underline-offset-4 hover:text-[#FC473D]"
+              className="text-xs font-black uppercase tracking-wider text-[#251F21] underline underline-offset-4 hover:text-[#FC473D]"
             >
               Meus números da sorte
             </button>
           </div>
         ) : (
           <div className="flex flex-1 flex-col p-8">
-            <div className="mb-10 rounded-xl bg-white p-6 shadow-sm">
-              <h3 className="mb-6 text-sm font-black uppercase tracking-wide text-[#231f20]">
-                Encontre o produto Seara que está no seu cupom
+            {/* Cartão branco: busca de produtos */}
+            <div className="mb-10 rounded-xl bg-white p-5 shadow-sm">
+              <h3 className="mb-6 text-sm font-black uppercase leading-snug tracking-wide text-[#251F21]">
+                Encontre o produto Seara
+                <br />
+                que está no seu cupom
               </h3>
+
               <div className="relative mb-6">
                 <label className="absolute -top-2 left-3 bg-white px-1 text-[10px] font-bold text-gray-500">Produto Seara</label>
                 <input
@@ -152,16 +177,16 @@ export default function CupomDrawer({ open, onClose }) {
                   onChange={(e) => { setSearchQuery(e.target.value); setShowDropdown(true); }}
                   onFocus={() => setShowDropdown(true)}
                   placeholder="Digite aqui o nome do produto"
-                  className="h-12 w-full rounded-md border border-gray-300 bg-white px-4 text-sm font-bold outline-none focus:border-[#FC473D]"
+                  className={inputClass}
                   style={{ color: "black", WebkitTextFillColor: "black" }}
                 />
                 {showDropdown && searchQuery && (
                   <div className="absolute left-0 top-full z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
                     {filteredProducts.map((p) => (
-                      <button 
-                        type="button" 
-                        key={p.id} 
-                        onClick={() => handleSelectProduct(p)} 
+                      <button
+                        type="button"
+                        key={p.id}
+                        onClick={() => handleSelectProduct(p)}
                         className="w-full border-b border-gray-100 px-4 py-3 text-left text-xs font-bold text-gray-700 hover:bg-[#FFD400] hover:text-black"
                       >
                         {p.name}
@@ -171,70 +196,96 @@ export default function CupomDrawer({ open, onClose }) {
                   </div>
                 )}
               </div>
-              <h4 className="mb-3 text-[11px] font-black uppercase tracking-wide text-[#231f20]">Produtos Adicionados</h4>
-              {addedProducts.length > 0 ? (
-                <div className="space-y-3">
-                  {addedProducts.map((p, idx) => (
-                    <div key={idx} className="relative flex items-center justify-between rounded-md bg-[#FC473D] p-3 text-white">
-                      <div>
-                        <p className="text-xs font-bold">{p.name}</p>
-                        <p className="mt-1 text-[10px] text-gray-200">Quantidade: {p.qty} | Preço unitário: R$ {p.price.toFixed(2).replace('.', ',')}</p>
+
+              <h4 className="mb-3 text-[11px] font-black uppercase tracking-wide text-[#251F21]">Produtos Adicionados</h4>
+
+              <div className="flex min-h-[300px] flex-col">
+                {addedProducts.length > 0 ? (
+                  <div className="space-y-3">
+                    {addedProducts.map((p, idx) => (
+                      <div key={idx} className="relative flex items-center justify-between rounded-md bg-[#FC473D] p-3 text-white">
+                        <div>
+                          <p className="text-xs font-bold">{p.name}</p>
+                          <p className="mt-1 text-[10px] text-gray-200">Quantidade: {p.qty} | Preço unitário: R$ {p.price.toFixed(2).replace('.', ',')}</p>
+                        </div>
+                        <div className="flex items-center gap-3 self-stretch">
+                          {p.isAccelerator && (
+                            <span className="-mt-3 flex shrink-0 flex-col items-center self-start rounded-b-md bg-[#FFD400] px-2 pb-1.5 pt-1.5 text-[#FC473D]">
+                              <span className="text-center text-[7px] font-bold leading-[1.15]">
+                                Produto<br />acelerador
+                              </span>
+                              <span className="mt-0.5 flex items-baseline gap-0.5">
+                                <span className="text-[7px] font-bold">vale</span>
+                                <span className="text-base font-black leading-none">2x</span>
+                              </span>
+                            </span>
+                          )}
+                          <button type="button" onClick={() => removeProduct(idx)} aria-label="Remover produto" className="text-white hover:text-gray-300"><FaTrash size={14} /></button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        {p.isAccelerator && (
-                          <span className="rounded bg-[#FFD400] px-2 py-1 text-center text-[7px] font-black leading-tight text-[#FC473D]">
-                            PRODUTO<br />ACELERADOR<br /><span className="text-xs">2X</span>
-                          </span>
-                        )}
-                        <button type="button" onClick={() => removeProduct(idx)} className="text-white hover:text-gray-300"><FaTrash size={14} /></button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-center text-sm font-medium text-gray-500">Nenhum produto adicionado</p>
-              )}
-              <div className="mt-24 border-t border-[#FC473D]/40" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-4">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                      <FaPlus size={18} />
+                    </span>
+                    <p className="text-xs font-medium text-gray-600">Nenhum produto adicionado</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-[#FC473D]/40" />
+              <div className="h-14" />
             </div>
 
+            {/* Dados do cupom fiscal */}
             <div>
-              <h3 className="mb-6 text-sm font-black uppercase tracking-wide text-[#231f20]">Informe os dados do cupom fiscal</h3>
-              <div className="grid grid-cols-2 gap-4 mb-4">
+              <h3 className="mb-6 text-sm font-black uppercase tracking-wide text-[#251F21]">Informe os dados do cupom fiscal</h3>
+
+              <div className="mb-4 grid grid-cols-2 gap-5">
                 <label className="relative block">
                   <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">CNPJ*</span>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={cnpj}
-                    onChange={(e) => setCnpj(e.target.value)}
-                    placeholder="Digite" 
-                    className="h-12 w-full rounded-md border border-gray-300 bg-white px-4 text-sm font-bold outline-none focus:border-[#FC473D]"
+                    onChange={(e) => setCnpj(maskCnpj(e.target.value))}
+                    inputMode="numeric"
+                    placeholder="Digite"
+                    className={inputClass}
                     style={{ color: "black", WebkitTextFillColor: "black" }}
                   />
                 </label>
                 <label className="relative block">
                   <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">Data da compra*</span>
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={dataCompra}
-                    onChange={(e) => setDataCompra(e.target.value)}
-                    placeholder="Digite" 
-                    className="h-12 w-full rounded-md border border-gray-300 bg-white px-4 text-sm font-bold outline-none focus:border-[#FC473D]"
+                    onChange={(e) => setDataCompra(maskDate(e.target.value))}
+                    inputMode="numeric"
+                    placeholder="Digite"
+                    className={inputClass}
                     style={{ color: "black", WebkitTextFillColor: "black" }}
                   />
                 </label>
               </div>
-              <label className="relative block mb-6">
-                <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">Número de cupom fiscal*</span>
-                <input 
-                  type="text" 
+
+              <label className="relative mb-6 block">
+                <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] font-bold text-gray-500">
+                  <span className="hidden sm:inline">Número do Cupom Fiscal (COO, SAT, DANFE, Extrato)*</span>
+                  <span className="sm:hidden">Número de cupom fiscal*</span>
+                </span>
+                <input
+                  type="text"
                   value={numeroCupom}
-                  onChange={(e) => setNumeroCupom(e.target.value)}
-                  placeholder="Digite" 
-                  className="h-12 w-full rounded-md border border-gray-300 bg-white px-4 text-sm font-bold outline-none focus:border-[#FC473D]"
+                  onChange={(e) => setNumeroCupom(maskNumber(e.target.value))}
+                  inputMode="numeric"
+                  placeholder="Digite"
+                  className={inputClass}
                   style={{ color: "black", WebkitTextFillColor: "black" }}
                 />
               </label>
-              
+
               {/* Anexo do cupom fiscal */}
               <input
                 ref={fileInputRef}
@@ -260,28 +311,40 @@ export default function CupomDrawer({ open, onClose }) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex h-12 w-full items-center gap-3 rounded-md border border-dashed border-gray-300 bg-white px-4 text-left text-sm text-gray-500 hover:border-[#FC473D]"
+                  className="flex h-[120px] w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-gray-400 bg-white px-4 text-center hover:border-[#FC473D]"
                 >
-                  <FaArrowUpFromBracket size={14} className="shrink-0" />
-                  Anexar foto do cupom fiscal
+                  <FaArrowUpFromBracket size={16} className="text-[#251F21]" />
+                  <span className="text-xs font-medium text-[#251F21] underline underline-offset-2">
+                    Envie a imagem do seu cupom fiscal
+                  </span>
+                  <span className="text-[10px] text-gray-500">
+                    Seu arquivo deve ter no máximo {MAX_FILE_MB}MB
+                  </span>
                 </button>
               )}
+              {fileError && <p className="mt-2 text-center text-xs font-bold text-red-600">{fileError}</p>}
 
-              <button 
+              <button
                 type="button"
                 onClick={handleFinalizeClick}
                 disabled={addedProducts.length === 0}
-                className={`mt-4 h-12 w-full rounded-full text-sm font-black uppercase tracking-wider text-white transition-colors ${addedProducts.length > 0 ? "bg-[#FC473D] hover:bg-[#801e1b]" : "bg-gray-400 cursor-not-allowed"}`}
+                className={`mx-auto mt-6 block h-10 w-full max-w-[245px] rounded-full text-xs font-black uppercase tracking-wider text-white transition-colors ${addedProducts.length > 0 ? "bg-[#FC473D] hover:bg-[#801e1b]" : "cursor-not-allowed bg-[#9E9E9E]"}`}
               >
                 Cadastrar Cupom
               </button>
             </div>
 
-            <div className="mt-auto flex items-start gap-3 pt-10 text-[10px] leading-relaxed text-gray-500">
-              <FaCircleInfo size={16} className="mt-0.5 shrink-0 text-[#FC473D]" />
+            {/* Nota de rodapé */}
+            <div className="mt-auto flex items-start gap-3 pt-10 text-[10px] leading-relaxed text-gray-600">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FC473D" strokeWidth="2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 11v6" />
+                <circle cx="12" cy="7.5" r="0.6" fill="#FC473D" />
+              </svg>
               <p>
-                Para participar, o cupom fiscal precisa ser de no mínimo R$ 20,00. A promoção não é
-                acumulativa. Compras com valores excedentes a R$ 18,00, que não completem seus
+                Para participar, a compra precisa ser de no mínimo{" "}
+                <span className="font-bold text-[#FC473D]">R$ 30,00 reais</span>. A promoção não é
+                acumulativa. Compras com valores excedentes a R$ 30,00, que não completem seus
                 múltiplos, serão desprezados.
               </p>
             </div>
@@ -311,11 +374,11 @@ export default function CupomDrawer({ open, onClose }) {
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4">
           <div className="relative w-full max-w-[360px] rounded-2xl bg-white px-8 py-10 text-center shadow-xl">
             <button type="button" onClick={() => setShowConfirmation(false)} className="absolute right-4 top-4 text-gray-400 hover:text-black"><FaXmark size={20} /></button>
-            <h3 className="mb-4 text-base font-black uppercase text-[#231f20]">Deseja finalizar o cadastro de cupom?</h3>
+            <h3 className="mb-4 text-base font-black uppercase text-[#251F21]">Deseja finalizar o cadastro de cupom?</h3>
             <p className="mb-8 text-xs leading-relaxed text-gray-600">Caso esteja faltando algo, volte e repita a seleção.<br />Lembre-se! após finalizar o cadastro do cupom você não poderá alterá-lo.</p>
             <div className="flex flex-col gap-3">
               <button type="button" onClick={() => setShowConfirmation(false)} className="w-full rounded-full bg-[#FC473D] py-3 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#e63c32]">Voltar e refazer seleção</button>
-              <button type="button" onClick={submitCoupon} className="w-full rounded-full bg-[#FC473D] py-3 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#e63c32]">Finalizar cadastro</button>
+              <button type="button" onClick={submitCoupon} className="w-full rounded-full bg-[#FC473D] py-3 text-[11px] font-black uppercase tracking-wider text-white hover:bg-[#e63c32]">Finalizar cadastro de cupom</button>
             </div>
           </div>
         </div>
@@ -329,7 +392,7 @@ export default function CupomDrawer({ open, onClose }) {
               <FaXmark size={20} />
             </button>
 
-            <h2 className="text-lg font-black uppercase tracking-wide text-[#231f20]">
+            <h2 className="text-lg font-black uppercase tracking-wide text-[#251F21]">
               Números da Sorte
             </h2>
             <p className="mt-2 text-[13px] text-gray-700">

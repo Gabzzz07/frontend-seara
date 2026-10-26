@@ -55,7 +55,7 @@ export default function Drawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`fixed right-0 top-0 z-[70] flex h-dvh w-full max-w-[480px] flex-col bg-[#F2F2F2] text-[#231f20] shadow-2xl outline-none transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
+        className={`fixed right-0 top-0 z-[70] flex h-dvh w-full max-w-[480px] flex-col bg-[#F2F2F2] text-[#251F21] shadow-2xl outline-none transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
           open ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >

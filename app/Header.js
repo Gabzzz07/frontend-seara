@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Cookies from "js-cookie";
+
 import {
   FaBars,
   FaXmark,
@@ -11,6 +12,7 @@ import {
   FaUser,
   FaRightFromBracket,
 } from "react-icons/fa6";
+
 import Login from "./Login";
 import RegisterDrawer from "./RegisterDrawer";
 import CupomDrawer from "./CupomDrawer";
@@ -36,6 +38,9 @@ export default function Header() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [userName, setUserName] = useState("Pedro");
 
+  // Referência para detectar cliques fora do dropdown.
+  const dropdownRef = useRef(null);
+
   useEffect(() => {
     const token = Cookies.get("seu_token_de_acesso");
 
@@ -47,7 +52,27 @@ export default function Header() {
     }
   }, []);
 
-  // Bloqueia a rolagem da página enquanto o menu estiver aberto.
+  // Fecha o dropdown ao clicar fora da área do perfil.
+  useEffect(() => {
+    if (!dropdownOpen) return;
+
+    function handleClickOutside(event) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropdownOpen]);
+
+  // Bloqueia a rolagem da página enquanto o menu mobile estiver aberto.
   useEffect(() => {
     if (!open) return;
 
@@ -85,7 +110,7 @@ export default function Header() {
   return (
     <>
       {/* Cabeçalho */}
-      <header className="fixed left-0 top-0 z-50 flex h-[80px] w-full items-center bg-[#231f20] px-4 text-sm font-bold sm:px-6 xl:px-6 2xl:px-[84px]">
+      <header className="fixed left-0 top-0 z-50 flex h-[80px] w-full items-center bg-[#251F21] px-4 text-sm font-bold sm:px-6 xl:px-6 2xl:px-[84px]">
         <a href="/" className="shrink-0">
           <Image
             src="/logo-catskillet.png"
@@ -119,13 +144,17 @@ export default function Header() {
                 onClick={() => setCupomOpen(true)}
                 className="hidden rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:block xl:px-6 xl:text-base"
               >
-                Cadastrar Cupom
+                Cadastrar Cupom Fiscal
               </button>
 
               {/* Menu da conta desktop */}
-              <div className="relative hidden xl:block">
+              <div
+                ref={dropdownRef}
+                className="relative hidden xl:block"
+              >
                 <button
                   type="button"
+                  aria-expanded={dropdownOpen}
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="flex items-center gap-2 uppercase tracking-[1px] text-gray-300 transition-colors hover:text-white"
                 >
@@ -172,7 +201,10 @@ export default function Header() {
                       }}
                       className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
                     >
-                      <FaRightFromBracket size={14} className="shrink-0" />
+                      <FaRightFromBracket
+                        size={14}
+                        className="shrink-0"
+                      />
                       SAIR
                     </button>
                   </div>
@@ -226,7 +258,7 @@ export default function Header() {
           {/* Painel lateral */}
           <nav
             aria-label="Menu mobile"
-            className="absolute bottom-0 right-0 top-0 flex w-[85%] max-w-[360px] flex-col gap-5 overflow-y-auto border-l border-white/10 bg-[#231f20] px-6 pb-8 pt-6 shadow-2xl"
+            className="absolute bottom-0 right-0 top-0 flex w-[85%] max-w-[360px] flex-col gap-5 overflow-y-auto border-l border-white/10 bg-[#251F21] px-6 pb-8 pt-6 shadow-2xl"
           >
             {/* Logo e botão de fechar */}
             <div className="mb-1 flex min-h-[58px] items-center justify-between border-b border-white/10 pb-5">

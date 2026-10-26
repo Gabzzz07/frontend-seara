@@ -5,32 +5,45 @@ import Drawer from "./Drawer";
 import Field from "./Field";
 import { maskCpf, maskPhone, maskCep } from "./masks";
 
-export default function RegisterDrawer({ open, onClose, onSuccess, onLogin }) {
+export default function RegisterDrawer({
+  open,
+  onClose,
+  onSuccess,
+  onLogin,
+}) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [cpf, setCpf] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [phone, setPhone] = useState("");
   const [zipCode, setZipCode] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState(""); 
-  const [stateId, setStateId] = useState(""); 
-  
+  const [city, setCity] = useState("");
+  const [stateId, setStateId] = useState("");
+
   const [erro, setErro] = useState("");
   const firstInputRef = useRef(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
-    try {
-  localStorage.setItem(
-    "user_profile",
-    JSON.stringify({ email, cpf, phone, zipCode, address, city, stateId })
-  );
-} catch {}
 
-    // Simulando um delay de rede de meio segundo
+    try {
+      localStorage.setItem(
+        "user_profile",
+        JSON.stringify({
+          name,
+          email,
+          cpf,
+          birthDate,
+          phone,
+          zipCode,
+          city,
+          stateId,
+        })
+      );
+    } catch {}
+
     setTimeout(() => {
-      // Finge que o cadastro deu certo: fecha o painel de registo e abre o login
       onSuccess?.();
       onLogin?.();
     }, 500);
@@ -45,97 +58,119 @@ export default function RegisterDrawer({ open, onClose, onSuccess, onLogin }) {
       titleId="register-title"
       initialFocusRef={firstInputRef}
     >
-      <form onSubmit={handleSubmit} className="flex flex-1 flex-col px-6 py-8 sm:px-8">
-        
-        <Field
-          ref={firstInputRef}
-          label="E-mail*"
-          className="mb-4"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <Field
-          label="Senha*"
-          className="mb-4"
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <Field
-          label="CPF*"
-          className="mb-4"
-          type="text"
-          required
-          value={cpf}
-          onChange={(e) => setCpf(maskCpf(e.target.value))}
-        />
-
-        <div className="grid grid-cols-2 gap-4 mb-4">
+      <form
+        onSubmit={handleSubmit}
+        className="register-form flex flex-1 flex-col"
+      >
+        <div className="register-fields">
+          {/* Nome completo */}
           <Field
-            label="Celular*"
+            ref={firstInputRef}
+            label="Nome Completo*"
+            className="register-field register-full"
             type="text"
             required
-            value={phone}
-            onChange={(e) => setPhone(maskPhone(e.target.value))}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
+
+          {/* E-mail */}
           <Field
-            label="CEP*"
+            label="E-mail*"
+            className="register-field register-full"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          {/* CPF */}
+          <Field
+            label="CPF*"
+            className="register-field register-full"
             type="text"
             required
-            value={zipCode}
-            onChange={(e) => setZipCode(maskCep(e.target.value))}
+            value={cpf}
+            onChange={(e) => setCpf(maskCpf(e.target.value))}
           />
-        </div>
 
-        <Field
-          label="Endereço*"
-          className="mb-4"
-          type="text"
-          required
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-        />
+          {/* Data de nascimento e celular */}
+          <div className="register-row">
+            <Field
+              label="Data de nascimento*"
+              className="register-field"
+              type="text"
+              required
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+            />
 
-        <div className="grid grid-cols-2 gap-4 mb-6">
+            <Field
+              label="Celular*"
+              className="register-field"
+              type="text"
+              required
+              value={phone}
+              onChange={(e) => setPhone(maskPhone(e.target.value))}
+            />
+          </div>
+
+          {/* CEP e cidade */}
+          <div className="register-row">
+            <Field
+              label="CEP*"
+              className="register-field"
+              type="text"
+              required
+              value={zipCode}
+              onChange={(e) => setZipCode(maskCep(e.target.value))}
+            />
+
+            <Field
+              label="Cidade*"
+              className="register-field"
+              type="text"
+              required
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
+          </div>
+
+          {/* Estado */}
           <Field
-            label="ID da Cidade*"
-            type="number"
-            required
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          />
-          <Field
-            label="ID do Estado*"
-            type="number"
+            label="Estado*"
+            className="register-field register-full"
+            type="text"
             required
             value={stateId}
             onChange={(e) => setStateId(e.target.value)}
           />
         </div>
 
-        {erro && <p className="mb-4 text-center text-xs font-bold text-red-600">{erro}</p>}
+        {erro && (
+          <p className="mb-4 text-center text-xs font-bold text-red-600">
+            {erro}
+          </p>
+        )}
 
         <button
           type="submit"
-          className="mx-auto mt-4 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white hover:bg-[#e63c32] transition-colors"
+          className="register-submit mx-auto block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white transition-colors hover:bg-[#e63c32]"
         >
           Cadastrar
         </button>
 
-        <p className="mt-auto pt-8 text-center text-xs">
+        <p className="mt-6 pb-6 text-center text-xs">
           Já tem cadastro?{" "}
-          <button type="button" onClick={onLogin} className="font-bold underline">
+          <button
+            type="button"
+            onClick={onLogin}
+            className="font-bold underline"
+          >
             Faça login
           </button>
         </p>
       </form>
-
-      
     </Drawer>
   );
 }

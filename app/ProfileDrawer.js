@@ -66,13 +66,13 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
               >
                 <FaChevronUp size={24} />
               </button>
-              <h2 className="text-2xl extra-bold uppercase tracking-wider">Olá, Pedro</h2>
+              <h2 className="text-2xl font-black uppercase tracking-wider">Olá, Pedro</h2>
               <p className="mt-1 text-sm font-medium">É bom ter você aqui!</p>
             </div>
 
             {/* Corpo do Painel */}
             <div className="flex-1 p-8">
-              <h3 className="text-base font-black uppercase tracking-wider text-[#231f20]">
+              <h3 className="text-base font-black uppercase tracking-wider text-[#251F21]">
                 Meus Cupons e Números
               </h3>
               <p className="mb-8 mt-2 text-xs text-gray-600">
@@ -94,7 +94,7 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
                         onClick={() => toggleExpand(idx)}
                       >
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-[10px] font-black uppercase text-[#231f20]">
+                          <span className="text-[10px] font-black uppercase text-[#251F21]">
                             Cupom Fiscal
                           </span>
                           <span className="text-[8px] font-bold uppercase text-gray-400">
@@ -104,16 +104,16 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
                         
                         <div className="flex items-center gap-3">
                           <div className="flex flex-col items-end gap-0.5">
-                            <span className="text-[9px] font-black uppercase text-[#231f20]">
+                            <span className="text-[9px] font-black uppercase text-[#251F21]">
                               {totalProdutos} {totalProdutos === 1 ? "Produto" : "Produtos"}
                             </span>
-                            <span className="text-[11px] font-black text-[#231f20]">
+                            <span className="text-[11px] font-black text-[#251F21]">
                               R$ {valorTotal.toFixed(2).replace('.', ',')}
                             </span>
                           </div>
                           <FaChevronDown 
                             size={12} 
-                            className={`text-[#231f20] transition-transform ${isExpanded ? "rotate-180" : ""}`} 
+                            className={`text-[#251F21] transition-transform ${isExpanded ? "rotate-180" : ""}`} 
                           />
                         </div>
                       </div>
@@ -191,7 +191,7 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
               <FaXmark size={24} />
             </button>
 
-            <h2 className="text-xl font-black uppercase tracking-wide text-[#231f20]">
+            <h2 className="text-xl font-black uppercase tracking-wide text-[#251F21]">
               Produtos nesse cupom
             </h2>
             <p className="mt-2 text-xs text-gray-600 font-medium">
@@ -207,14 +207,14 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
 
                   return (
                     <div key={pIdx} className="border-b border-gray-300 pb-5 last:border-b-0 last:pb-0">
-                      <h3 className="text-sm font-black text-[#231f20] uppercase tracking-wide">
+                      <h3 className="text-sm font-black text-[#251F21] uppercase tracking-wide">
                         {prod.name}
                       </h3>
                       <p className="mt-2 text-xs font-bold text-gray-500">
-                        <span className="font-black text-[#231f20]">Quantidade:</span> {prod.qty} unidades
+                        <span className="font-black text-[#251F21]">Quantidade:</span> {prod.qty} unidades
                       </p>
                       <p className="text-xs font-bold text-gray-500">
-                        <span className="font-black text-[#231f20]">Valor:</span> R$ {valorTotalProd}
+                        <span className="font-black text-[#251F21]">Valor:</span> R$ {valorTotalProd}
                       </p>
                     </div>
                   );
@@ -235,7 +235,7 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
               <FaXmark size={24} />
             </button>
 
-            <h2 className="text-xl font-black uppercase tracking-wide text-[#231f20]">
+            <h2 className="text-xl font-black uppercase tracking-wide text-[#251F21]">
               Números da Sorte
             </h2>
             <p className="mt-2 text-xs text-gray-600 font-medium">
@@ -245,7 +245,7 @@ export default function ProfileDrawer({ open, onClose, onOpenCupom, coupons = []
             <hr className="my-6 border-gray-300" />
 
             <div className="flex-1 overflow-y-auto pr-2">
-              <ul className="flex flex-col text-sm text-[#231f20] font-black">
+              <ul className="flex flex-col text-sm text-[#251F21] font-black">
                 {(selectedCupom.luckyNumbers || Array(8).fill("0000 00000")).map((numero, idx) => (
                   <li 
                     key={idx} 
