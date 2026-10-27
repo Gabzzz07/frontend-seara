@@ -26,17 +26,16 @@ export default function Home() {
 
           {/* PASSO 1 — COMPRE */}
           <div className="flex flex-col items-center">
-            <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-4 pb-6 pt-14 text-center sm:px-6 sm:pt-16">
-              {/* Numeração */}
+            <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-2 pb-4 pt-12 text-center sm:pt-14">
               <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 1
               </span>
 
-              <h3 className="text-3xl font-black uppercase leading-none sm:text-4xl">
+              <h3 className="text-4xl font-black uppercase leading-none tracking-[1.5px] sm:text-5xl">
                 Compre
               </h3>
 
-              <p className="mb-4 mt-1 text-lg font-bold uppercase leading-tight sm:text-xl">
+              <p className="mb-2 mt-1 text-xl font-bold uppercase leading-tight tracking-[0.5px] sm:text-2xl">
                 Produtos Cats
               </p>
 
@@ -51,7 +50,7 @@ export default function Home() {
 
             <a
               href="#produtos"
-              className="mt-5 text-base font-bold uppercase underline underline-offset-4"
+              className="mt-4 text-base font-bold uppercase tracking-[0.5px] underline underline-offset-4"
             >
               Compre agora
             </a>
@@ -60,35 +59,32 @@ export default function Home() {
           {/* PASSO 2 — CADASTRE */}
           <div className="flex flex-col items-center xl:-mt-16">
             <div className="relative flex w-full max-w-[420px] flex-col items-center">
-              {/* Numeração */}
               <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 2
               </span>
 
-              {/* Card de cadastro */}
-              <div className="flex w-full flex-col items-center rounded-xl border-4 border-white px-4 pb-0 pt-14 text-center sm:px-6 sm:pt-16">
-                <h3 className="text-3xl font-black uppercase leading-none sm:text-4xl">
+              <div className="flex w-full flex-col items-center rounded-xl border-4 border-white px-2 pb-0 pt-12 text-center sm:pt-14">
+                <h3 className="text-4xl font-black uppercase leading-none tracking-[1.5px] sm:text-5xl">
                   Cadastre
                 </h3>
 
-                <p className="mb-4 mt-1 text-base font-bold uppercase leading-tight sm:text-lg">
+                <p className="mb-2 mt-1 text-lg font-bold uppercase leading-tight tracking-[0.5px] sm:text-xl">
                   Seu cupom no site
                   <br />
                   ou pelo WhatsApp
                 </p>
 
-                {/* Imagem exportada do Figma */}
                 <Image
                   src="/card-cadastroo.png"
                   alt="Cadastre seu cupom no site ou pelo WhatsApp"
                   width={598}
                   height={180}
-                  className="block h-auto w-[calc(100%+2rem)] max-w-none object-contain sm:w-[calc(100%+3rem)]"
+                  className="block h-auto w-[calc(100%+1rem)] max-w-none object-contain sm:w-[calc(100%+1.5rem)]"
                 />
               </div>
             </div>
 
-            {/* Chamada Seara — desktop */}
+            {/* CHAMADA SEARA — DESKTOP */}
             <div className="mt-8 hidden items-center gap-3 sm:gap-4 xl:flex">
               <Image
                 src="/salsicha-seara.png"
@@ -98,37 +94,38 @@ export default function Home() {
                 className="h-28 w-28 shrink-0 object-contain sm:h-40 sm:w-40"
               />
 
-              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight sm:max-w-[240px] sm:text-xl">
+              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight tracking-[0.5px] sm:max-w-[240px] sm:text-xl">
                 Salsicha Seara
                 <br />
-                <span className="text-2xl sm:text-3xl">dobra</span> suas chances
+                <span className="text-2xl tracking-[1px] sm:text-3xl">
+                  dobra
+                </span>{" "}
+                suas chances
               </p>
             </div>
           </div>
 
-          {/* PASSO 3 — CONCORRA */}
+          {/* PASSO 3 — E CONCORRA */}
           <div className="flex flex-col items-center">
-            <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-4 pb-8 pt-14 text-center sm:px-6 sm:pt-16">
-              {/* Numeração */}
+            <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-2 pb-5 pt-12 text-center sm:pt-14">
               <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 3
               </span>
 
-              <h3 className="text-3xl font-black uppercase leading-none sm:text-4xl">
+              <h3 className="whitespace-nowrap text-3xl font-black uppercase leading-none tracking-[0.5px] sm:text-4xl lg:text-5xl">
                 E concorra!
               </h3>
 
-              {/* Arte exportada do Figma */}
               <Image
                 src="/premios-1-milhao.png"
                 alt="Mais de 1 milhão em prêmios e milhares de chances de ganhar"
                 width={420}
                 height={150}
-                className="mt-4 h-auto w-full object-contain"
+                className="mt-3 h-auto w-full object-contain"
               />
             </div>
 
-            {/* Chamada Seara — telas menores */}
+            {/* CHAMADA SEARA — TELAS MENORES */}
             <div className="mt-8 flex items-center gap-3 sm:gap-4 xl:hidden">
               <Image
                 src="/salsicha-seara.png"
@@ -138,10 +135,13 @@ export default function Home() {
                 className="h-28 w-28 shrink-0 object-contain sm:h-40 sm:w-40"
               />
 
-              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight sm:max-w-[240px] sm:text-xl">
+              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight tracking-[0.5px] sm:max-w-[240px] sm:text-xl">
                 Salsicha Seara
                 <br />
-                <span className="text-2xl sm:text-3xl">dobra</span> suas chances
+                <span className="text-2xl tracking-[1px] sm:text-3xl">
+                  dobra
+                </span>{" "}
+                suas chances
               </p>
             </div>
           </div>
@@ -154,7 +154,6 @@ export default function Home() {
         id="produtos"
         className="relative w-full scroll-mt-20 overflow-hidden"
       >
-        {/* Fundo e bancada */}
         <Image
           src="/fundo-bancada.png"
           alt=""
@@ -163,12 +162,10 @@ export default function Home() {
           className="h-auto w-full"
         />
 
-        {/* Título */}
         <h2 className="absolute left-0 right-0 top-[8%] text-center text-lg font-black uppercase tracking-[1px] text-[#FF453F] sm:text-2xl md:text-3xl">
           Produtos participantes
         </h2>
 
-        {/* Produtos sobre a bancada */}
         <Image
           src="/produtos-participantes.png"
           alt="Produtos participantes da promoção"

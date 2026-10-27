@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState } from "react";
@@ -20,12 +21,22 @@ export default function RegisterDrawer({
   const [city, setCity] = useState("");
   const [stateId, setStateId] = useState("");
 
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  const [acceptNotifications, setAcceptNotifications] = useState(false);
+
   const [erro, setErro] = useState("");
   const firstInputRef = useRef(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
+
+    if (!acceptPrivacy || !acceptNotifications) {
+      setErro(
+        "Você precisa aceitar a Política de Privacidade e as notificações para se cadastrar."
+      );
+      return;
+    }
 
     try {
       localStorage.setItem(
@@ -39,6 +50,8 @@ export default function RegisterDrawer({
           zipCode,
           city,
           stateId,
+          acceptPrivacy,
+          acceptNotifications,
         })
       );
     } catch {}
@@ -147,12 +160,63 @@ export default function RegisterDrawer({
           />
         </div>
 
+        {/* Consentimentos */}
+        <div className="mx-6 mb-5 mt-8 space-y-5 text-sm text-[#251F21] sm:mx-8">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={acceptPrivacy}
+              onChange={(e) => {
+                setAcceptPrivacy(e.target.checked);
+                setErro("");
+              }}
+              required
+              className="mt-1 h-4 w-4 shrink-0 accent-[#FC473D]"
+            />
+
+            <span className="leading-relaxed">
+              Li e estou ciente da{" "}
+              <a
+                href="/politica-de-privacidade"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#FC473D] underline underline-offset-2"
+              >
+                Política de Privacidade
+              </a>
+              .
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={acceptNotifications}
+              onChange={(e) => {
+                setAcceptNotifications(e.target.checked);
+                setErro("");
+              }}
+              required
+              className="mt-1 h-4 w-4 shrink-0 accent-[#FC473D]"
+            />
+
+            <span className="leading-relaxed">
+              Aceito receber notificações e comunicações sobre a promoção.
+            </span>
+          </label>
+        </div>
+
+        {/* Mensagem de erro */}
         {erro && (
-          <p className="mb-4 text-center text-xs font-bold text-red-600">
+          <p
+            role="alert"
+            className="mx-6 mb-4 text-center text-xs font-bold text-red-600 sm:mx-8"
+          >
             {erro}
           </p>
         )}
 
+        {/* Botão de cadastro */}
         <button
           type="submit"
           className="register-submit mx-auto block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white transition-colors hover:bg-[#e63c32]"

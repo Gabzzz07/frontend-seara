@@ -12,13 +12,16 @@ export default function Field({
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
 
-  // Alterna o tipo do input entre "text" e "password"
-  const currentType = isPassword ? (showPassword ? "text" : "password") : type;
+  const currentType = isPassword
+    ? showPassword
+      ? "text"
+      : "password"
+    : type;
 
   return (
-    <label className={`relative block ${className}`}>
+    <label className={`relative block w-full ${className}`}>
       {label && (
-        <span className="absolute -top-2 left-3 bg-[#F2F2F2] px-1 text-[10px] text-[#251F21]/70 z-10">
+        <span className="absolute -top-[9px] left-7 z-10 bg-[#F2F2F2] px-2 text-xs text-[#251F21]/80">
           {label}
         </span>
       )}
@@ -26,8 +29,8 @@ export default function Field({
       <input
         {...inputProps}
         type={currentType}
-        className={`h-12 w-full rounded-md border border-[#251F21]/50 bg-transparent px-4 text-sm text-[#251F21] outline-none focus:border-[#FC473D] focus:ring-1 focus:ring-[#FC473D] ${
-          isPassword ? "pr-10" : ""
+        className={`h-[56px] w-full rounded-md border border-[#251F21]/70 bg-transparent px-5 text-base text-[#251F21] outline-none transition-colors placeholder:text-[#251F21]/60 focus:border-[#FC473D] focus:ring-1 focus:ring-[#FC473D] ${
+          isPassword ? "pr-12" : ""
         }`}
       />
 
@@ -35,11 +38,11 @@ export default function Field({
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#251F21]/60 hover:text-[#251F21] transition-colors"
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-[#251F21]/60 transition-colors hover:text-[#251F21]"
           tabIndex={-1}
           aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
         >
-          {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+          {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
         </button>
       )}
     </label>

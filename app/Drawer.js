@@ -14,7 +14,6 @@ export default function Drawer({
 }) {
   const panelRef = useRef(null);
 
-  // Trava o scroll da página, fecha com ESC e move o foco para o painel ao abrir
   useEffect(() => {
     if (!open) return;
 
@@ -24,6 +23,7 @@ export default function Drawer({
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
+
     window.addEventListener("keydown", onKeyDown);
 
     const timer = setTimeout(() => {
@@ -48,39 +48,46 @@ export default function Drawer({
         }`}
       />
 
-      {/* Painel lateral (gaveta) */}
+      {/* Painel lateral */}
       <aside
         ref={panelRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`fixed right-0 top-0 z-[70] flex h-dvh w-full max-w-[480px] flex-col bg-[#F2F2F2] text-[#251F21] shadow-2xl outline-none transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
+        className={`drawer-panel fixed right-0 top-0 z-[70] flex h-dvh w-full flex-col bg-[#F2F2F2] text-[#251F21] shadow-2xl outline-none transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
           open ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >
-        {/* Cabeçalho vermelho */}
-        <div className="relative bg-[#FC473D] px-6 py-6 text-white sm:px-8">
+        {/* Cabeçalho */}
+        <div className="drawer-header relative shrink-0 bg-[#FC473D] text-white">
           <h2
             id={titleId}
-            className="text-lg font-black uppercase tracking-[1px]"
+            className="drawer-title font-black uppercase tracking-[1px]"
           >
             {title}
           </h2>
-          {subtitle && <p className="mt-1 text-sm font-medium">{subtitle}</p>}
+
+          {subtitle && (
+            <p className="drawer-subtitle mt-1 font-medium">
+              {subtitle}
+            </p>
+          )}
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar painel"
-            className="absolute right-6 top-6 sm:right-8"
+            className="drawer-close absolute"
           >
-            <FaXmark size={28} />
+            <FaXmark />
           </button>
         </div>
 
         {/* Conteúdo */}
-        <div className="flex flex-1 flex-col overflow-y-auto">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          {children}
+        </div>
       </aside>
     </>
   );
