@@ -14,7 +14,7 @@ import {
 } from "react-icons/fa6";
 
 import Login from "./Login";
-import RegisterDrawer from "./RegisterDrawer";
+import RegisterDrawer from "./register/RegisterDrawer";
 import CupomDrawer from "./CupomDrawer";
 import ProfileDrawer from "./ProfileDrawer";
 import DadosDrawer from "./DadosDrawer";
@@ -36,7 +36,7 @@ export default function Header() {
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [userName, setUserName] = useState("Pedro");
+  const [userName, setUserName] = useState("");
 
   // Referência para detectar cliques fora do dropdown.
   const dropdownRef = useRef(null);

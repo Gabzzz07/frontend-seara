@@ -6,25 +6,161 @@ import Drawer from "./Drawer";
 import Field from "./Field";
 import { maskCpf } from "./masks";
 
-export default function Login({ open, onClose, onSuccess, onRegister }) {
+function decodeJwtPayload(token) {
+  try {
+    const payload = token.split(".")[1];
+    const base64 = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const decoded = atob(base64);
+    const bytes = Uint8Array.from(
+      decoded,
+      (char) => char.charCodeAt(0)
+    );
+
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+export default function Login({
+  open,
+  onClose,
+  onSuccess,
+  onRegister,
+}) {
   const [cpf, setCpf] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const cpfRef = useRef(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
 
-    // Simulando o delay do servidor
-    setTimeout(() => {
-      // Cria um cookie falso para o Header achar que estamos logados
-      Cookies.set("seu_token_de_acesso", "token_falso_para_teste_hardcoded", { expires: 7 });
+    const cpfDigits = cpf.replace(/\D/g, "");
 
-      // Fecha o drawer e recarrega a página para atualizar os botões do cabeçalho
+    if (cpfDigits.length !== 11) {
+      setErro("Informe um CPF válido com 11 dígitos.");
+      return;
+    }
+
+    if (!senha) {
+      setErro("Informe sua senha.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/login/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          cpf: cpfDigits,
+          password: senha,
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          data?.detail ||
+            data?.non_field_errors?.[0] ||
+            data?.error ||
+            "CPF ou senha incorretos."
+        );
+      }
+
+      const accessToken =
+        data?.access ||
+        data?.access_token ||
+        data?.token ||
+        data?.tokens?.access;
+
+      const refreshToken =
+        data?.refresh ||
+        data?.refresh_token ||
+        data?.tokens?.refresh;
+
+      if (!accessToken) {
+        throw new Error(
+          "O servidor não retornou o access token."
+        );
+      }
+
+      if (!refreshToken) {
+        throw new Error(
+          "O servidor não retornou o refresh token."
+        );
+      }
+
+      const cookieOptions = {
+        expires: 7,
+        sameSite: "Lax",
+        secure: window.location.protocol === "https:",
+      };
+
+      Cookies.set(
+        "seu_token_de_acesso",
+        accessToken,
+        cookieOptions
+      );
+
+      Cookies.set(
+        "seu_token_refresh",
+        refreshToken,
+        cookieOptions
+      );
+
+      // Os detalhes podem vir na resposta ou no payload do refresh.
+      const refreshPayload = decodeJwtPayload(refreshToken);
+
+      const userDetails =
+        data?.details ||
+        data?.user ||
+        data?.tokens?.details ||
+        refreshPayload?.details ||
+        {};
+
+      const fullName =
+        userDetails?.full_name ||
+        userDetails?.fullName ||
+        userDetails?.name ||
+        userDetails?.first_name ||
+        userDetails?.username ||
+        data?.full_name ||
+        data?.name ||
+        "";
+
+      if (typeof fullName === "string" && fullName.trim()) {
+        const firstName = fullName.trim().split(/\s+/)[0];
+
+        Cookies.set("user_name", firstName, cookieOptions);
+      } else {
+        Cookies.remove("user_name");
+        console.warn(
+          "O login não retornou um nome. Verifique os campos da resposta da API."
+        );
+      }
+
       onSuccess?.();
       window.location.reload();
-    }, 500);
+    } catch (error) {
+      setErro(
+        error.message ||
+          "Não foi possível entrar. Tente novamente."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -70,22 +206,29 @@ export default function Login({ open, onClose, onSuccess, onRegister }) {
         />
 
         <div className="text-right">
-          <a href="#esqueci-senha" className="inline-block text-[11px] underline">
+          <a
+            href="#esqueci-senha"
+            className="inline-block text-[11px] underline"
+          >
             Esqueci minha senha
           </a>
         </div>
 
         {erro && (
-          <p className="mt-4 text-center text-xs font-bold text-red-600">
+          <p
+            role="alert"
+            className="mt-4 text-center text-xs font-bold text-red-600"
+          >
             {erro}
           </p>
         )}
 
         <button
           type="submit"
-          className="mx-auto mt-8 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white hover:bg-[#e63c32] transition-colors"
+          disabled={loading}
+          className="mx-auto mt-8 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white transition-colors hover:bg-[#e63c32] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Entrar
+          {loading ? "Entrando..." : "Entrar"}
         </button>
 
         <p className="mt-auto pt-8 text-center text-xs">
