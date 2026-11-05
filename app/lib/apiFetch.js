@@ -20,7 +20,6 @@ export async function apiFetch(url, options = {}) {
     });
   };
 
-  // Primeira tentativa usando o access token atual.
   let response = await makeRequest(accessToken);
 
   if (response.status !== 401) {
@@ -29,14 +28,12 @@ export async function apiFetch(url, options = {}) {
 
   const refreshToken = Cookies.get(REFRESH_COOKIE);
 
-  // Sem refresh token, não há como renovar a sessão.
   if (!refreshToken) {
     Cookies.remove(ACCESS_COOKIE);
     return response;
   }
 
   try {
-    // Solicita um novo access token ao Django.
     const refreshResponse = await fetch("/api/refresh/", {
       method: "POST",
       headers: {
@@ -61,14 +58,12 @@ export async function apiFetch(url, options = {}) {
       return response;
     }
 
-    // Guarda o novo access token.
     Cookies.set(ACCESS_COOKIE, data.access, {
       expires: 7,
       sameSite: "Lax",
       secure: window.location.protocol === "https:",
     });
 
-    // Caso o backend também devolva um refresh novo.
     if (data.refresh) {
       Cookies.set(REFRESH_COOKIE, data.refresh, {
         expires: 7,
@@ -77,7 +72,6 @@ export async function apiFetch(url, options = {}) {
       });
     }
 
-    // Repete a requisição original uma única vez.
     return await makeRequest(data.access);
   } catch (error) {
     console.error("Erro ao renovar o token:", error);

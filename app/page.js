@@ -40,7 +40,8 @@ export default function Home() {
               </p>
 
               <Image
-                src="/produtos-cats.png"
+
+                src="/produtos-participantes.png"
                 alt="Produtos Cats"
                 width={360}
                 height={160}

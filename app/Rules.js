@@ -1,15 +1,47 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import Header from "./Header";   
+import Header from "./Header";
 import Footer from "./Footer";
 
-
 export default function Rules() {
+  const [rules, setRules] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchRules() {
+      try {
+        const response = await fetch(
+          "/api/wcmtpolitics/rules/",
+          { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+          throw new Error("Não foi possível carregar o regulamento.");
+        }
+
+        const data = await response.json();
+        setRules(data);
+      } catch (err) {
+        console.error("Erro ao buscar regulamento:", err);
+        setError("Não foi possível carregar o regulamento.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchRules();
+  }, []);
+
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-[#251F21] text-white">
       <Header />
 
       <section className="pt-[80px]">
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
+
           {/* Cartão */}
           <div className="w-full overflow-hidden rounded-xl bg-white shadow-lg">
             <h1 className="bg-[#FC473D] px-6 py-5 text-2xl font-black uppercase tracking-[1px] sm:px-8 sm:text-3xl">
@@ -17,48 +49,35 @@ export default function Rules() {
             </h1>
 
             <div className="flex flex-col items-center px-4 py-6 text-[#251F21] sm:px-8 sm:py-8">
-              {/* Caixa de rolagem com o texto do regulamento */}
-              <div className="h-[300px] w-full overflow-y-auto border border-gray-300 bg-white px-5 py-5 text-[11px] leading-relaxed sm:h-[340px] sm:px-8 sm:text-xs">
-                <h2 className="text-center font-bold uppercase underline">
-                  Regulamento da promoção
-                </h2>
-                <p className="mb-6 mt-3 text-center font-bold uppercase">
-                  &quot;Promoção Bora pro Show Allianz&quot;
-                </p>
 
-                <h3 className="mb-2 font-bold uppercase">
-                  1. Dados da promotora:
-                </h3>
-                <p className="mb-6">
-                  <strong>1.1. ALLIANZ SEGUROS S.A</strong>, situada na Rua
-                  Eugênio de Medeiros nº 303, andares 1º parte, 2º ao 8º, 15º e
-                  16º, Pinheiros, São Paulo - CEP: 05425-000, inscrita no
-                  CNPJ/ME nº 61.573.796/0001-66, doravante adiante, apenas como{" "}
-                  <strong>&quot;Promotora&quot;</strong>.
+              {loading && (
+                <p className="py-6 text-sm">
+                  Carregando regulamento...
                 </p>
+              )}
 
-                <h3 className="mb-2 font-bold uppercase">
-                  2. Modalidade da operação:
-                </h3>
-                <p className="mb-6">
-                  <strong>2.1.</strong> Assemelhada a Sorteio.
+              {error && (
+                <p className="py-6 text-center text-sm text-red-600">
+                  {error}
                 </p>
+              )}
 
-                <h3 className="mb-2 font-bold uppercase">
-                  3. Área de execução da promoção:
-                </h3>
-                <p className="mb-6">
-                  <strong>3.1.</strong> Em todo Território Nacional.
+              {!loading && !error && rules?.pdf_url && (
+                <div className="h-[500px] w-full overflow-hidden border border-gray-300 bg-white sm:h-[600px]">
+                  <iframe
+                    src={`${rules.pdf_url}#toolbar=0&navpanes=0&scrollbar=0`}
+                    title="Regulamento da promoção"
+                    className="h-full w-full"
+                  />
+                </div>
+              )}
+
+              {!loading && !error && !rules?.pdf_url && (
+                <p className="py-6 text-center text-sm">
+                  Regulamento indisponível no momento.
                 </p>
-              </div>
+              )}
 
-              <a
-                href="/regulamento.pdf"
-                download
-                className="mt-6 inline-flex items-center justify-center rounded-full bg-[#FC473D] px-10 py-3 text-sm font-black uppercase tracking-[1px] text-white transition hover:brightness-110"
-              >
-                Baixar PDF
-              </a>
             </div>
           </div>
 
@@ -73,9 +92,11 @@ export default function Rules() {
               className="h-auto w-full max-w-[320px] object-contain sm:max-w-[420px] lg:max-w-[520px]"
             />
           </div>
+
         </div>
       </section>
-   <Footer />
+
+      <Footer />
     </main>
   );
 }
