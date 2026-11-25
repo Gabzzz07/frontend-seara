@@ -1,57 +1,65 @@
+
+"use client";
+
 import {
   FaInstagram,
   FaFacebookF,
   FaTiktok,
   FaXTwitter,
   FaYoutube,
-  FaWhatsapp,
+  FaPinterestP,
   FaLinkedinIn,
 } from "react-icons/fa6";
 
 const socials = [
-  { label: "Instagram", href: "#", Icon: FaInstagram },
-  { label: "Facebook", href: "#", Icon: FaFacebookF },
-  { label: "TikTok", href: "#", Icon: FaTiktok },
-  { label: "X", href: "#", Icon: FaXTwitter },
-  { label: "YouTube", href: "#", Icon: FaYoutube },
-  { label: "WhatsApp", href: "#", Icon: FaWhatsapp },
-  { label: "LinkedIn", href: "#", Icon: FaLinkedinIn },
+  { name: "Instagram", href: "#", icon: FaInstagram },
+  { name: "Facebook", href: "#", icon: FaFacebookF },
+  { name: "TikTok", href: "#", icon: FaTiktok },
+  { name: "X", href: "#", icon: FaXTwitter },
+  { name: "YouTube", href: "#", icon: FaYoutube },
+  { name: "Pinterest", href: "#", icon: FaPinterestP },
+  { name: "LinkedIn", href: "#", icon: FaLinkedinIn },
 ];
 
-/**
- * Rodapé compartilhado.
- * showSocial: mostra os ícones de redes sociais (home).
- * Nas páginas internas use <Footer showSocial={false} />.
- */
-export default function Footer({ showSocial = true }) {
+export default function Footer() {
   return (
-    <footer className="bg-[#171415] px-4 py-10 sm:px-6">
-      {showSocial && (
-        <div
-          id="redes-sociais"
-          className="mb-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
-        >
-          {socials.map(({ label, href, Icon }) => (
-            <a
-              key={label}
-              href={href}
-              aria-label={label}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FC473D]"
-            >
-              <Icon size={16} />
-            </a>
-          ))}
-        </div>
-      )}
+    <footer className="bg-[#251F21] px-4 py-10 sm:px-6">
 
-      <nav className="mb-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-[11px] font-bold uppercase tracking-[1px]">
+      {/* Redes sociais */}
+      <div
+        id="redes-sociais"
+        className="mb-8 flex flex-wrap items-center justify-center gap-5 sm:gap-8"
+      >
+        {socials.map(({ name, href, icon: Icon }) => (
+          <a
+            key={name}
+            href={href}
+            aria-label={name}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="
+              flex h-[52px] w-[52px] shrink-0
+              items-center justify-center
+              rounded-full bg-[#FC473D]
+              text-white
+              transition-all duration-200
+              hover:scale-110 hover:bg-[#FC473D            "
+          >
+            <Icon className="text-[23px]" />
+          </a>
+        ))}
+      </div>
+
+      {/* Links */}
+      <nav className="mb-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-[11px] font-bold uppercase tracking-[1px] text-white">
         <a href="/regulamento">Regulamento</a>
-        <a href="/#contato">Fale conosco</a>
         <a href="/faq">FAQ</a>
-        <a href="/politica-de-privacidade">Política de privacidade</a>
-          <a href="/#redes-sociais">Redes sociais</a>       
+        <a href="/politica-de-privacidade">
+          Política de privacidade
+        </a>
       </nav>
 
+      {/* Informações legais */}
       <p className="mx-auto max-w-[1100px] text-center text-[10px] leading-relaxed text-white/70">
         Imagens meramente ilustrativas. Certificados de Autorização SRE/ME
         XXXXXXXXXXXX e XXXXXXXXXXXXXXX. Promoção válida para pessoas físicas e

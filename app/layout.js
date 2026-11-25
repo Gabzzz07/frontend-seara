@@ -1,6 +1,8 @@
+
 import { Montserrat } from "next/font/google";
 import "./globals.css";
 import "./styles.scss";
+import Toast from "./components/Toast";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -16,7 +18,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={montserrat.variable}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+
+        {/* Toast global: disponível em todas as páginas */}
+        <Toast />
+      </body>
     </html>
   );
 }

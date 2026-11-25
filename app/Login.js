@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState } from "react";
@@ -5,6 +6,19 @@ import Cookies from "js-cookie";
 import Drawer from "./Drawer";
 import Field from "./Field";
 import { maskCpf } from "./masks";
+
+const ACCESS_COOKIE = "access";
+const REFRESH_COOKIE = "refresh";
+
+function notifyToast(type, message) {
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(
+    new CustomEvent("app:toast", {
+      detail: { type, message },
+    })
+  );
+}
 
 function decodeJwtPayload(token) {
   try {
@@ -25,6 +39,31 @@ function decodeJwtPayload(token) {
   }
 }
 
+function getApiError(data) {
+  if (!data) {
+    return "Não foi possível interpretar a resposta do servidor.";
+  }
+
+  if (typeof data === "string") {
+    return data;
+  }
+
+  if (data.detail) return data.detail;
+  if (data.error) return data.error;
+
+  if (Array.isArray(data.non_field_errors)) {
+    return data.non_field_errors[0];
+  }
+
+  const firstFieldError = Object.values(data).flat()[0];
+
+  if (typeof firstFieldError === "string") {
+    return firstFieldError;
+  }
+
+  return "CPF ou senha incorretos.";
+}
+
 export default function Login({
   open,
   onClose,
@@ -38,46 +77,94 @@ export default function Login({
 
   const cpfRef = useRef(null);
 
+  const cpfDigits = cpf.replace(/\D/g, "");
+
+  const formIncompleto =
+    cpfDigits.length !== 11 ||
+    !senha.trim() ||
+    loading;
+
   async function handleSubmit(e) {
     e.preventDefault();
+
+    console.log("LOGIN: handleSubmit foi executado");
+    console.log(
+      "LOGIN: quantidade de dígitos do CPF:",
+      cpfDigits.length
+    );
+    console.log("LOGIN: senha preenchida:", Boolean(senha));
+
     setErro("");
 
-    const cpfDigits = cpf.replace(/\D/g, "");
-
     if (cpfDigits.length !== 11) {
-      setErro("Informe um CPF válido com 11 dígitos.");
+      const message = "Informe um CPF válido com 11 dígitos.";
+      setErro(message);
+      notifyToast("error", message);
       return;
     }
 
-    if (!senha) {
-      setErro("Informe sua senha.");
+    if (!senha.trim()) {
+      const message = "Informe sua senha.";
+      setErro(message);
+      notifyToast("error", message);
       return;
     }
 
     setLoading(true);
 
     try {
+      console.log(
+        "LOGIN: enviando requisição para /api/login/"
+      );
+
       const response = await fetch("/api/login/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify({
           cpf: cpfDigits,
           password: senha,
         }),
+        cache: "no-store",
       });
 
-      const data = await response.json().catch(() => null);
+      console.log("LOGIN: resposta recebida");
+      console.log("LOGIN: status HTTP:", response.status);
+      console.log("LOGIN: requisição OK:", response.ok);
 
-      if (!response.ok) {
+      const responseText = await response.text();
+
+      let data = null;
+
+      try {
+        data = responseText
+          ? JSON.parse(responseText)
+          : null;
+      } catch {
+        console.error(
+          "LOGIN: resposta não é um JSON válido:",
+          responseText
+        );
+
         throw new Error(
-          data?.detail ||
-            data?.non_field_errors?.[0] ||
-            data?.error ||
-            "CPF ou senha incorretos."
+          "O servidor retornou uma resposta inválida."
         );
       }
+
+      if (!response.ok) {
+        console.error(
+          "LOGIN: erro retornado pela API:",
+          data
+        );
+
+        throw new Error(getApiError(data));
+      }
+
+      console.log(
+        "LOGIN: autenticação aceita pelo servidor"
+      );
 
       const accessToken =
         data?.access ||
@@ -90,37 +177,34 @@ export default function Login({
         data?.refresh_token ||
         data?.tokens?.refresh;
 
-      if (!accessToken) {
-        throw new Error(
-          "O servidor não retornou o access token."
+      if (!accessToken || !refreshToken) {
+        console.error(
+          "LOGIN: tokens não encontrados na resposta:",
+          data
         );
-      }
 
-      if (!refreshToken) {
         throw new Error(
-          "O servidor não retornou o refresh token."
+          "O servidor não retornou os tokens de autenticação corretamente."
         );
       }
 
       const cookieOptions = {
-        expires: 7,
         sameSite: "Lax",
         secure: window.location.protocol === "https:",
       };
 
-      Cookies.set(
-        "seu_token_de_acesso",
-        accessToken,
-        cookieOptions
-      );
+      // Access token: 5 minutos.
+      Cookies.set(ACCESS_COOKIE, accessToken, {
+        ...cookieOptions,
+        expires: 5 / 1440,
+      });
 
-      Cookies.set(
-        "seu_token_refresh",
-        refreshToken,
-        cookieOptions
-      );
+      // Refresh token: 7 dias.
+      Cookies.set(REFRESH_COOKIE, refreshToken, {
+        ...cookieOptions,
+        expires: 7,
+      });
 
-      // Os detalhes podem vir na resposta ou no payload do refresh.
       const refreshPayload = decodeJwtPayload(refreshToken);
 
       const userDetails =
@@ -143,21 +227,46 @@ export default function Login({
       if (typeof fullName === "string" && fullName.trim()) {
         const firstName = fullName.trim().split(/\s+/)[0];
 
-        Cookies.set("user_name", firstName, cookieOptions);
+        Cookies.set("user_name", firstName, {
+          ...cookieOptions,
+          expires: 7,
+        });
       } else {
         Cookies.remove("user_name");
+
         console.warn(
-          "O login não retornou um nome. Verifique os campos da resposta da API."
+          "LOGIN: o servidor não retornou o nome do usuário."
         );
       }
 
+      // Remove cookies antigos.
+      Cookies.remove("seu_token_de_acesso");
+      Cookies.remove("seu_token_refresh");
+
+      console.log(
+        "LOGIN: tokens armazenados com sucesso"
+      );
+
+      notifyToast(
+        "success",
+        "Login realizado com sucesso!"
+      );
+
       onSuccess?.();
+
       window.location.reload();
     } catch (error) {
-      setErro(
-        error.message ||
-          "Não foi possível entrar. Tente novamente."
+      console.error(
+        "LOGIN: falha na autenticação:",
+        error
       );
+
+      const message =
+        error.message ||
+        "Não foi possível entrar. Tente novamente.";
+
+      setErro(message);
+      notifyToast("error", message);
     } finally {
       setLoading(false);
     }
@@ -208,7 +317,7 @@ export default function Login({
         <div className="text-right">
           <a
             href="#esqueci-senha"
-            className="inline-block text-[11px] underline"
+            className="inline-block cursor-pointer text-[11px] underline"
           >
             Esqueci minha senha
           </a>
@@ -225,8 +334,19 @@ export default function Login({
 
         <button
           type="submit"
-          disabled={loading}
-          className="mx-auto mt-8 block w-full max-w-[270px] rounded-full bg-[#FC473D] py-3 text-sm font-black uppercase tracking-[1px] text-white transition-colors hover:bg-[#e63c32] disabled:cursor-not-allowed disabled:opacity-60"
+          onClick={() => {
+            console.log("LOGIN: botão Entrar clicado");
+            console.log(
+              "LOGIN: botão desabilitado:",
+              formIncompleto
+            );
+          }}
+          disabled={formIncompleto}
+          className={`mx-auto mt-8 block w-full max-w-[270px] rounded-full py-3 text-sm font-black uppercase tracking-[1px] text-white transition-all ${
+            formIncompleto
+              ? "cursor-not-allowed bg-gray-400 opacity-60"
+              : "cursor-pointer bg-[#FC473D] hover:bg-[#FC473D]"
+          }`}
         >
           {loading ? "Entrando..." : "Entrar"}
         </button>
@@ -236,7 +356,7 @@ export default function Login({
           <button
             type="button"
             onClick={onRegister}
-            className="font-bold underline"
+            className="cursor-pointer font-bold underline"
           >
             Cadastre-se
           </button>

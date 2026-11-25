@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -27,7 +28,7 @@ export default function Home() {
           {/* PASSO 1 — COMPRE */}
           <div className="flex flex-col items-center">
             <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-2 pb-4 pt-12 text-center sm:pt-14">
-              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
+              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#F76615] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 1
               </span>
 
@@ -40,7 +41,6 @@ export default function Home() {
               </p>
 
               <Image
-
                 src="/produtos-participantes.png"
                 alt="Produtos Cats"
                 width={360}
@@ -60,7 +60,7 @@ export default function Home() {
           {/* PASSO 2 — CADASTRE */}
           <div className="flex flex-col items-center xl:-mt-16">
             <div className="relative flex w-full max-w-[420px] flex-col items-center">
-              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
+              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#F76615] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 2
               </span>
 
@@ -95,13 +95,12 @@ export default function Home() {
                 className="h-28 w-28 shrink-0 object-contain sm:h-40 sm:w-40"
               />
 
-              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight tracking-[0.5px] sm:max-w-[240px] sm:text-xl">
+              <p className="max-w-[240px] text-left text-[22px] font-black uppercase leading-[0.98] tracking-[-0.5px] drop-shadow-[2px_3px_2px_rgba(0,0,0,0.35)] sm:text-[26px]">
                 Salsicha Seara
                 <br />
-                <span className="text-2xl tracking-[1px] sm:text-3xl">
-                  dobra
-                </span>{" "}
-                suas chances
+                Dobra suas
+                <br />
+                Chances
               </p>
             </div>
           </div>
@@ -109,7 +108,7 @@ export default function Home() {
           {/* PASSO 3 — E CONCORRA */}
           <div className="flex flex-col items-center">
             <div className="relative flex w-full max-w-[420px] flex-col items-center rounded-xl border-4 border-white px-2 pb-5 pt-12 text-center sm:pt-14">
-              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#FF5700] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
+              <span className="absolute -top-10 left-1/2 z-10 flex h-20 w-20 -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-white bg-[#F76615] text-5xl font-black text-white sm:h-24 sm:w-24 sm:text-6xl">
                 3
               </span>
 
@@ -136,13 +135,12 @@ export default function Home() {
                 className="h-28 w-28 shrink-0 object-contain sm:h-40 sm:w-40"
               />
 
-              <p className="max-w-[200px] text-left text-lg font-black uppercase leading-tight tracking-[0.5px] sm:max-w-[240px] sm:text-xl">
+              <p className="max-w-[240px] text-left text-[22px] font-black uppercase leading-[1.12] tracking-[-0.5px] drop-shadow-[2px_3px_2px_rgba(0,0,0,0.35)] sm:text-[26px]">
                 Salsicha Seara
                 <br />
-                <span className="text-2xl tracking-[1px] sm:text-3xl">
-                  dobra
-                </span>{" "}
-                suas chances
+                Dobra suas
+                <br />
+                Chances
               </p>
             </div>
           </div>

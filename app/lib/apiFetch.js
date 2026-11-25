@@ -1,11 +1,95 @@
 
 import Cookies from "js-cookie";
 
-const ACCESS_COOKIE = "seu_token_de_acesso";
-const REFRESH_COOKIE = "seu_token_refresh";
+const ACCESS_COOKIE = "access";
+const REFRESH_COOKIE = "refresh";
+
+let refreshPromise = null;
+
+function notifyToast(type, message) {
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(
+    new CustomEvent("app:toast", {
+      detail: { type, message },
+    })
+  );
+}
+
+function handleGetResponse(response, method) {
+  if (method === "GET" && !response.ok) {
+    notifyToast("error", "Não foi possível carregar as informações.");
+  }
+
+  return response;
+}
+
+async function refreshAccessToken() {
+  const refreshToken = Cookies.get(REFRESH_COOKIE);
+
+  if (!refreshToken) {
+    return null;
+  }
+
+  // Evita várias renovações simultâneas.
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const refreshResponse = await fetch("/api/refresh/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            refresh: refreshToken,
+          }),
+          cache: "no-store",
+        });
+
+        if (!refreshResponse.ok) {
+          throw new Error("Não foi possível renovar a sessão.");
+        }
+
+        const data = await refreshResponse.json();
+
+        if (!data.access) {
+          throw new Error("O servidor não retornou um novo access token.");
+        }
+
+        Cookies.set(ACCESS_COOKIE, data.access, {
+          expires: 7,
+          sameSite: "Lax",
+          secure: window.location.protocol === "https:",
+        });
+
+        if (data.refresh) {
+          Cookies.set(REFRESH_COOKIE, data.refresh, {
+            expires: 7,
+            sameSite: "Lax",
+            secure: window.location.protocol === "https:",
+          });
+        }
+
+        return data.access;
+      } catch (error) {
+        console.error("Erro ao renovar o token:", error);
+
+        Cookies.remove(ACCESS_COOKIE);
+        Cookies.remove(REFRESH_COOKIE);
+
+        return null;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+
+  return refreshPromise;
+}
 
 export async function apiFetch(url, options = {}) {
-  const accessToken = Cookies.get(ACCESS_COOKIE);
+  const method = (options.method || "GET").toUpperCase();
 
   const makeRequest = (token) => {
     const headers = new Headers(options.headers || {});
@@ -16,65 +100,35 @@ export async function apiFetch(url, options = {}) {
 
     return fetch(url, {
       ...options,
+      method,
       headers,
     });
   };
 
+  // Primeira tentativa.
+  const accessToken = Cookies.get(ACCESS_COOKIE);
+
   let response = await makeRequest(accessToken);
 
+  // Se não for erro de autenticação, retorna normalmente.
   if (response.status !== 401) {
-    return response;
+    return handleGetResponse(response, method);
   }
 
-  const refreshToken = Cookies.get(REFRESH_COOKIE);
+  // Tenta renovar o access token.
+  const newAccessToken = await refreshAccessToken();
 
-  if (!refreshToken) {
-    Cookies.remove(ACCESS_COOKIE);
-    return response;
+  if (!newAccessToken) {
+    return handleGetResponse(response, method);
   }
 
+  // Repete a requisição com o novo token.
   try {
-    const refreshResponse = await fetch("/api/refresh/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        refresh: refreshToken,
-      }),
-    });
+    response = await makeRequest(newAccessToken);
 
-    if (!refreshResponse.ok) {
-      Cookies.remove(ACCESS_COOKIE);
-      Cookies.remove(REFRESH_COOKIE);
-      return response;
-    }
-
-    const data = await refreshResponse.json();
-
-    if (!data.access) {
-      Cookies.remove(ACCESS_COOKIE);
-      Cookies.remove(REFRESH_COOKIE);
-      return response;
-    }
-
-    Cookies.set(ACCESS_COOKIE, data.access, {
-      expires: 7,
-      sameSite: "Lax",
-      secure: window.location.protocol === "https:",
-    });
-
-    if (data.refresh) {
-      Cookies.set(REFRESH_COOKIE, data.refresh, {
-        expires: 7,
-        sameSite: "Lax",
-        secure: window.location.protocol === "https:",
-      });
-    }
-
-    return await makeRequest(data.access);
+    return handleGetResponse(response, method);
   } catch (error) {
-    console.error("Erro ao renovar o token:", error);
-    return response;
+    console.error("Erro ao repetir a requisição:", error);
+    throw error;
   }
 }

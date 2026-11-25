@@ -40,15 +40,18 @@ export default function Privacy() {
       <Header />
 
       <section className="pt-[80px]">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
+        <div className="mx-auto flex w-full max-w-[1542px] flex-col items-center gap-10 px-4 py-12 2xl:flex-row 2xl:items-center 2xl:justify-center 2xl:gap-16">
 
-          {/* Cartão */}
-          <div className="w-full overflow-hidden rounded-xl bg-white shadow-lg">
-            <h1 className="bg-[#FC473D] px-6 py-5 text-2xl font-black uppercase tracking-[1px] sm:px-8 sm:text-3xl">
+          {/* Cartão de Política de Privacidade */}
+          <div className="flex h-[840px] w-full max-w-[958px] flex-col overflow-hidden rounded-[20px] bg-white shadow-lg">
+
+            {/* Título */}
+            <h1 className="shrink-0 bg-[#FC473D] px-6 py-5 text-2xl font-black uppercase tracking-[1px] text-white sm:px-8 sm:text-3xl">
               Política de privacidade
             </h1>
 
-            <div className="flex flex-col items-center px-4 py-6 text-[#251F21] sm:px-8 sm:py-8">
+            {/* Conteúdo */}
+            <div className="flex min-h-0 flex-1 flex-col items-center px-4 py-6 text-[#251F21] sm:px-8 sm:py-8">
 
               {loading && (
                 <p className="py-6 text-sm">
@@ -63,7 +66,7 @@ export default function Privacy() {
               )}
 
               {!loading && !error && policy?.pdf_url && (
-                <div className="h-[500px] w-full overflow-hidden border border-gray-300 bg-white sm:h-[600px]">
+                <div className="min-h-0 w-full flex-1 overflow-hidden border border-gray-300 bg-white">
                   <iframe
                     src={`${policy.pdf_url}#toolbar=0&navpanes=0&scrollbar=0`}
                     title="Política de Privacidade"
@@ -82,21 +85,21 @@ export default function Privacy() {
           </div>
 
           {/* Geladeira */}
-          <div className="flex justify-center">
+          <div className="flex w-full justify-center 2xl:w-[520px] 2xl:shrink-0">
             <Image
               src="/geladas-vip.png"
               alt="Geladeira Catskillet - Te leva pro VIP do Big Brother Brasil"
               width={520}
               height={640}
               priority
-              className="h-auto w-full max-w-[320px] object-contain sm:max-w-[420px] lg:max-w-[520px]"
+              className="h-auto w-full max-w-[320px] object-contain sm:max-w-[420px] 2xl:max-w-[520px]"
             />
           </div>
 
         </div>
       </section>
 
-      <Footer showSocial={false} />
+      <Footer showSocial={true} />
     </main>
   );
 }

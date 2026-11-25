@@ -387,7 +387,7 @@ export default function ProfileDrawer({
                                     handleOpenImage(cupom.image)
                                   }
                                   disabled={!cupom.image}
-                                  className="flex h-[28px] w-[160px] items-center justify-center gap-1 rounded-full bg-[#FC473D] text-[8px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#e63c32] disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="flex h-[28px] w-[160px] items-center justify-center gap-1 rounded-full bg-[#FC473D] text-[8px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-[#FC473D] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <FaReceipt
                                     size={10}
@@ -412,7 +412,7 @@ export default function ProfileDrawer({
                     onClose();
                     if (onOpenCupom) onOpenCupom();
                   }}
-                  className="w-full max-w-[320px] rounded-full bg-[#FC473D] py-4 text-xs font-black uppercase tracking-widest text-white shadow-md transition-all hover:scale-105 hover:bg-[#e63c32]"
+                  className="w-full max-w-[320px] rounded-full bg-[#FC473D] py-4 text-xs font-black uppercase tracking-widest text-white shadow-md transition-all hover:scale-105 hover:bg-[#FC473D]"
                 >
                   Cadastrar Cupom Fiscal
                 </button>

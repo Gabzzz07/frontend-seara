@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useState, useEffect, useRef } from "react";
@@ -15,9 +16,13 @@ import {
 
 import Login from "./Login";
 import RegisterDrawer from "./register/RegisterDrawer";
-import CupomDrawer from "./CupomDrawer";
+import CupomDrawer from "./DrawerCC/CupomDrawer";
 import ProfileDrawer from "./ProfileDrawer";
 import DadosDrawer from "./DadosDrawer";
+
+const ACCESS_COOKIE = "access";
+const REFRESH_COOKIE = "refresh";
+const USER_NAME_COOKIE = "user_name";
 
 const links = [
   { label: "Início", href: "/" },
@@ -38,21 +43,22 @@ export default function Header() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [userName, setUserName] = useState("");
 
-  // Referência para detectar cliques fora do dropdown.
   const dropdownRef = useRef(null);
 
+  // Verifica a autenticação usando os cookies corretos.
   useEffect(() => {
-    const token = Cookies.get("seu_token_de_acesso");
+    const accessToken = Cookies.get(ACCESS_COOKIE);
+    const refreshToken = Cookies.get(REFRESH_COOKIE);
+    const savedName = Cookies.get(USER_NAME_COOKIE);
 
-    if (token) {
-      setIsLoggedIn(true);
+    // O refresh permanece válido por mais tempo que o access.
+    const authenticated = Boolean(accessToken || refreshToken);
 
-      const savedName = Cookies.get("user_name");
-      if (savedName) setUserName(savedName);
-    }
+    setIsLoggedIn(authenticated);
+    setUserName(savedName || "");
   }, []);
 
-  // Fecha o dropdown ao clicar fora da área do perfil.
+  // Fecha o dropdown ao clicar fora.
   useEffect(() => {
     if (!dropdownOpen) return;
 
@@ -72,7 +78,7 @@ export default function Header() {
     };
   }, [dropdownOpen]);
 
-  // Bloqueia a rolagem da página enquanto o menu mobile estiver aberto.
+  // Bloqueia a rolagem enquanto o menu mobile estiver aberto.
   useEffect(() => {
     if (!open) return;
 
@@ -85,9 +91,20 @@ export default function Header() {
   }, [open]);
 
   function handleLogout() {
+    // Remove os cookies atuais.
+    Cookies.remove(ACCESS_COOKIE);
+    Cookies.remove(REFRESH_COOKIE);
+    Cookies.remove(USER_NAME_COOKIE);
+
+    // Remove cookies antigos, caso ainda existam.
     Cookies.remove("seu_token_de_acesso");
-    Cookies.remove("user_name");
+    Cookies.remove("seu_token_refresh");
+
     setIsLoggedIn(false);
+    setUserName("");
+    setDropdownOpen(false);
+    setOpen(false);
+
     window.location.reload();
   }
 
@@ -111,7 +128,7 @@ export default function Header() {
     <>
       {/* Cabeçalho */}
       <header className="fixed left-0 top-0 z-50 flex h-[80px] w-full items-center bg-[#251F21] px-4 text-sm font-bold sm:px-6 xl:px-6 2xl:px-[84px]">
-        <a href="/" className="shrink-0">
+        <a href="/" className="shrink-0 cursor-pointer">
           <Image
             src="/logo-catskillet.png"
             alt="Catskillet"
@@ -128,7 +145,7 @@ export default function Header() {
             <a
               key={link.href}
               href={link.href}
-              className="transition-colors hover:text-[#FC473D]"
+              className="cursor-pointer transition-colors hover:text-[#FC473D]"
             >
               {link.label}
             </a>
@@ -142,7 +159,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setCupomOpen(true)}
-                className="hidden rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:block xl:px-6 xl:text-base"
+                className="hidden cursor-pointer rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:block xl:px-6 xl:text-base"
               >
                 Cadastrar Cupom Fiscal
               </button>
@@ -155,10 +172,11 @@ export default function Header() {
                 <button
                   type="button"
                   aria-expanded={dropdownOpen}
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-2 uppercase tracking-[1px] text-gray-300 transition-colors hover:text-white"
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  className="flex cursor-pointer items-center gap-2 uppercase tracking-[1px] text-gray-300 transition-colors hover:text-white"
                 >
-                  Olá, {userName}!
+                  Olá, {userName || "Participante"}!
+
                   <FaChevronDown
                     size={12}
                     className={`transition-transform ${
@@ -171,7 +189,7 @@ export default function Header() {
                   <div className="absolute right-0 top-full mt-6 w-52 overflow-hidden rounded-lg bg-[#332e2f] shadow-xl ring-1 ring-black ring-opacity-5">
                     <button
                       type="button"
-                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                      className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
                       onClick={() => {
                         setDropdownOpen(false);
                         setProfileOpen(true);
@@ -183,7 +201,7 @@ export default function Header() {
 
                     <button
                       type="button"
-                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                      className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
                       onClick={() => {
                         setDropdownOpen(false);
                         setDadosOpen(true);
@@ -195,11 +213,8 @@ export default function Header() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        handleLogout();
-                      }}
-                      className="flex w-full items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
+                      onClick={handleLogout}
+                      className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left text-xs font-black uppercase text-white transition-colors hover:bg-[#FC473D]"
                     >
                       <FaRightFromBracket
                         size={14}
@@ -216,7 +231,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={openRegister}
-                className="rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:px-6 xl:text-base"
+                className="cursor-pointer rounded-full bg-[#FC473D] px-5 py-2 text-sm uppercase tracking-[1px] text-white transition-transform hover:scale-105 active:scale-95 xl:px-6 xl:text-base"
               >
                 Participar
               </button>
@@ -224,7 +239,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={openLogin}
-                className="hidden uppercase tracking-[1px] transition-colors hover:text-[#FC473D] xl:block"
+                className="hidden cursor-pointer uppercase tracking-[1px] transition-colors hover:text-[#FC473D] xl:block"
               >
                 Entrar
               </button>
@@ -236,18 +251,17 @@ export default function Header() {
             type="button"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className="xl:hidden"
+            onClick={() => setOpen((prev) => !prev)}
+            className="cursor-pointer xl:hidden"
           >
             {open ? <FaXmark size={28} /> : <FaBars size={28} />}
           </button>
         </div>
       </header>
 
-      {/* Menu mobile: abre pela direita */}
+      {/* Menu mobile */}
       {open && (
         <div className="fixed inset-0 z-[60] xl:hidden">
-          {/* Fundo escuro: clicar fora fecha o menu */}
           <button
             type="button"
             aria-label="Fechar menu"
@@ -255,14 +269,16 @@ export default function Header() {
             className="absolute inset-0 h-full w-full cursor-default bg-black/60"
           />
 
-          {/* Painel lateral */}
           <nav
             aria-label="Menu mobile"
             className="absolute bottom-0 right-0 top-0 flex w-[85%] max-w-[360px] flex-col gap-5 overflow-y-auto border-l border-white/10 bg-[#251F21] px-6 pb-8 pt-6 shadow-2xl"
           >
-            {/* Logo e botão de fechar */}
             <div className="mb-1 flex min-h-[58px] items-center justify-between border-b border-white/10 pb-5">
-              <a href="/" onClick={() => setOpen(false)}>
+              <a
+                href="/"
+                onClick={() => setOpen(false)}
+                className="cursor-pointer"
+              >
                 <Image
                   src="/logo-catskillet.png"
                   alt="Catskillet"
@@ -276,32 +292,30 @@ export default function Header() {
                 type="button"
                 aria-label="Fechar menu"
                 onClick={() => setOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded border border-white text-white transition-colors hover:bg-white/10"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-white text-white transition-colors hover:bg-white/10"
               >
                 <FaXmark size={25} />
               </button>
             </div>
 
-            {/* Links de navegação */}
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="transition-colors hover:text-[#FC473D]"
+                className="cursor-pointer transition-colors hover:text-[#FC473D]"
               >
                 {link.label}
               </a>
             ))}
 
-            {/* Opções para usuário autenticado */}
             {isLoggedIn ? (
               <>
                 <div className="my-2 h-px w-full bg-white/10" />
 
                 <button
                   type="button"
-                  className="text-left transition-colors hover:text-[#FC473D]"
+                  className="cursor-pointer text-left transition-colors hover:text-[#FC473D]"
                   onClick={() => {
                     setOpen(false);
                     setCupomOpen(true);
@@ -312,7 +326,7 @@ export default function Header() {
 
                 <button
                   type="button"
-                  className="flex items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
+                  className="flex cursor-pointer items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
                   onClick={() => {
                     setOpen(false);
                     setProfileOpen(true);
@@ -324,7 +338,7 @@ export default function Header() {
 
                 <button
                   type="button"
-                  className="flex items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
+                  className="flex cursor-pointer items-center gap-3 text-left transition-colors hover:text-[#FC473D]"
                   onClick={() => {
                     setOpen(false);
                     setDadosOpen(true);
@@ -336,11 +350,8 @@ export default function Header() {
 
                 <button
                   type="button"
-                  className="flex items-center gap-3 text-left text-gray-400 transition-colors hover:text-[#FC473D]"
-                  onClick={() => {
-                    setOpen(false);
-                    handleLogout();
-                  }}
+                  className="flex cursor-pointer items-center gap-3 text-left text-gray-400 transition-colors hover:text-[#FC473D]"
+                  onClick={handleLogout}
                 >
                   <FaRightFromBracket size={14} />
                   SAIR
@@ -352,7 +363,7 @@ export default function Header() {
 
                 <button
                   type="button"
-                  className="text-left transition-colors hover:text-[#FC473D]"
+                  className="cursor-pointer text-left transition-colors hover:text-[#FC473D]"
                   onClick={() => {
                     setOpen(false);
                     openLogin();
@@ -381,7 +392,10 @@ export default function Header() {
         onLogin={openLogin}
       />
 
-      <CupomDrawer open={cupomOpen} onClose={closeCupom} />
+      <CupomDrawer
+        open={cupomOpen}
+        onClose={closeCupom}
+      />
 
       <ProfileDrawer
         open={profileOpen}
@@ -389,7 +403,10 @@ export default function Header() {
         onOpenCupom={() => setCupomOpen(true)}
       />
 
-      <DadosDrawer open={dadosOpen} onClose={closeDados} />
+      <DadosDrawer
+        open={dadosOpen}
+        onClose={closeDados}
+      />
     </>
   );
 }

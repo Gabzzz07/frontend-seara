@@ -1,3 +1,4 @@
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -42,7 +43,7 @@ input {
 
 /* Animação e recuo para as abas do ProfileDrawer */
 .drawer-content-slide {
-  padding-left: 2.5rem;  /* Recuo lateral para alinhar exatamente com a margem do Figma */
+  padding-left: 2.5rem;
   padding-right: 2.5rem;
   animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -52,6 +53,7 @@ input {
     opacity: 0;
     transform: translateX(100%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -97,6 +99,24 @@ input {
   margin-bottom: 0 !important;
 }
 
+/* Ajuste específico do campo de data */
+.register-date-row {
+  width: 100%;
+}
+
+.register-date-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.register-date-field input[type="date"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 /* Botão de cadastro */
 .register-submit {
   margin-top: 34px;
@@ -116,4 +136,86 @@ input {
   .register-row {
     gap: 12px;
   }
+
+  /* Cursor para elementos interativos */
+  button,
+  a,
+  summary,
+  select,
+  label,
+  [role="button"],
+  [role="link"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
+  button,
+  a,
+  summary,
+  [role="button"],
+  [role="link"],
+  .cursor-pointer {
+    cursor: pointer !important;
+  }
+}
+
+/* Data de nascimento e celular em linhas separadas no mobile */
+@media (max-width: 600px) {
+  .register-form .register-fields .register-row.register-date-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .register-date-row .register-date-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .register-date-row .register-date-field input[type="date"] {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Remove o fundo azul/preenchimento automático do Chrome */
+/* Remove o fundo azul do preenchimento automático do Chrome */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #f2f2f2 inset !important;
+  box-shadow: 0 0 0 1000px #f2f2f2 inset !important;
+
+  -webkit-text-fill-color: #251F21 !important;
+  caret-color: #251F21 !important;
+
+  background-color: #f2f2f2 !important;
+  background-image: none !important;
+
+  transition: background-color 999999s ease-in-out 0s !important;
+}
+
+/* Mantém o fundo correto após o navegador preencher os campos */
+@keyframes autofillFix {
+  to {
+    background-color: #f2f2f2;
+    color: #251F21;
+  }
+}
+
+input:-webkit-autofill {
+  animation-name: autofillFix;
+  animation-fill-mode: both;
+}
+
 }

@@ -47,8 +47,6 @@ export default function SearchableSelect({
 
   const filteredOptions = options.filter((option) => {
     const labelText = normalizeText(getOptionLabel(option));
-
-    // Também permite pesquisar pela sigla do estado, como CE.
     const ufText = normalizeText(option?.uf);
 
     if (!normalizedSearch) return true;
@@ -105,27 +103,34 @@ export default function SearchableSelect({
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <label className="mb-2 block text-sm font-semibold text-[#251F21]">
-        {label}
-      </label>
-
       <div
         className={`
-          flex min-h-[48px] w-full items-center gap-3
-          rounded-xl border bg-white px-4
+          relative flex h-[56px] w-full items-center
+          rounded-md border bg-transparent px-5
           transition-colors duration-200
           ${
             error
               ? "border-red-500"
               : isOpen
                 ? "border-[#FC473D]"
-                : "border-[#D8D1D2] hover:border-[#B9B0B2]"
+                : "border-[#6B6264] hover:border-[#251F21]"
           }
-          ${disabled ? "cursor-not-allowed bg-gray-100 opacity-60" : ""}
+          ${disabled ? "cursor-not-allowed opacity-60" : ""}
         `}
         onClick={handleOpen}
       >
-        <FaMagnifyingGlass className="shrink-0 text-sm text-[#82797B]" />
+        <label
+          className="
+            absolute -top-[9px] left-[27px] z-10
+            bg-[#F1F1F1] px-2
+            text-xs font-normal text-[#82797B]
+            pointer-events-none
+          "
+        >
+          {label}
+        </label>
+
+        <FaMagnifyingGlass className="mr-3 shrink-0 text-sm text-[#82797B]" />
 
         <input
           ref={inputRef}
@@ -142,10 +147,11 @@ export default function SearchableSelect({
             setIsOpen(true);
           }}
           className="
-            min-w-0 flex-1 border-0 bg-transparent py-3
+            h-full min-w-0 flex-1 border-0 bg-transparent
             text-sm text-[#251F21] outline-none
-            placeholder:text-[#9A9294]
+            placeholder:text-[#82797B]
             focus:outline-none focus:ring-0
+            disabled:cursor-not-allowed
           "
         />
 
@@ -160,7 +166,7 @@ export default function SearchableSelect({
               setIsOpen(true);
               inputRef.current?.focus();
             }}
-            className="shrink-0 text-[#82797B] transition hover:text-[#FC473D]"
+            className="mr-3 shrink-0 cursor-pointer text-[#82797B] transition hover:text-[#FC473D]"
           >
             <FaXmark />
           </button>
@@ -184,7 +190,7 @@ export default function SearchableSelect({
           className="
             absolute left-0 top-full z-[100] mt-2
             max-h-56 w-full overflow-y-auto
-            rounded-xl border border-[#E5DEDF]
+            rounded-md border border-[#E5DEDF]
             bg-white p-2 shadow-xl
           "
         >
@@ -202,7 +208,7 @@ export default function SearchableSelect({
                     type="button"
                     onClick={() => handleSelect(option)}
                     className={`
-                      w-full rounded-lg px-3 py-3
+                      w-full cursor-pointer rounded-md px-3 py-3
                       text-left text-sm transition-colors
                       ${
                         isSelected
