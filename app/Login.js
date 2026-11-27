@@ -2,13 +2,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Cookies from "js-cookie";
 import Drawer from "./Drawer";
 import Field from "./Field";
-import { maskCpf } from "./masks";
-
-const ACCESS_COOKIE = "access";
-const REFRESH_COOKIE = "refresh";
+import { maskCpf } from "./components/masks";
+import { useAuth } from "./context/AuthContext";
 
 function notifyToast(type, message) {
   if (typeof window === "undefined") return;
@@ -70,6 +67,8 @@ export default function Login({
   onSuccess,
   onRegister,
 }) {
+  const { login } = useAuth();
+
   const [cpf, setCpf] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
@@ -188,23 +187,6 @@ export default function Login({
         );
       }
 
-      const cookieOptions = {
-        sameSite: "Lax",
-        secure: window.location.protocol === "https:",
-      };
-
-      // Access token: 5 minutos.
-      Cookies.set(ACCESS_COOKIE, accessToken, {
-        ...cookieOptions,
-        expires: 5 / 1440,
-      });
-
-      // Refresh token: 7 dias.
-      Cookies.set(REFRESH_COOKIE, refreshToken, {
-        ...cookieOptions,
-        expires: 7,
-      });
-
       const refreshPayload = decodeJwtPayload(refreshToken);
 
       const userDetails =
@@ -224,27 +206,17 @@ export default function Login({
         data?.name ||
         "";
 
-      if (typeof fullName === "string" && fullName.trim()) {
-        const firstName = fullName.trim().split(/\s+/)[0];
-
-        Cookies.set("user_name", firstName, {
-          ...cookieOptions,
-          expires: 7,
-        });
-      } else {
-        Cookies.remove("user_name");
-
-        console.warn(
-          "LOGIN: o servidor não retornou o nome do usuário."
-        );
-      }
-
-      // Remove cookies antigos.
-      Cookies.remove("seu_token_de_acesso");
-      Cookies.remove("seu_token_refresh");
+      // Atualiza a autenticação pelo Context API.
+      // O AuthContext também gerencia os cookies.
+      login({
+        accessToken,
+        refreshToken,
+        user: userDetails,
+        fullName,
+      });
 
       console.log(
-        "LOGIN: tokens armazenados com sucesso"
+        "LOGIN: autenticação atualizada pelo Context API"
       );
 
       notifyToast(
@@ -254,7 +226,6 @@ export default function Login({
 
       onSuccess?.();
 
-      window.location.reload();
     } catch (error) {
       console.error(
         "LOGIN: falha na autenticação:",

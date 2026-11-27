@@ -1,7 +1,6 @@
-
 import Image from "next/image";
-import Header from "./Header";
-import Footer from "./Footer";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 import Hero from "./Hero";
 
 export default function Home() {

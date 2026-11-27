@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useCallback, useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import Cookies from "js-cookie";
+
+import { useAuth } from "../context/AuthContext";
 
 import {
   FaBars,
@@ -14,15 +14,11 @@ import {
   FaRightFromBracket,
 } from "react-icons/fa6";
 
-import Login from "./Login";
-import RegisterDrawer from "./register/RegisterDrawer";
-import CupomDrawer from "./DrawerCC/CupomDrawer";
-import ProfileDrawer from "./ProfileDrawer";
-import DadosDrawer from "./DadosDrawer";
-
-const ACCESS_COOKIE = "access";
-const REFRESH_COOKIE = "refresh";
-const USER_NAME_COOKIE = "user_name";
+import Login from "../Login";
+import RegisterDrawer from "../register/RegisterDrawer";
+import CupomDrawer from "../DrawerComponents/CupomDrawer";
+import ProfileDrawer from "../ProfileDrawer";
+import DadosDrawer from "../DadosDrawer";
 
 const links = [
   { label: "Início", href: "/" },
@@ -32,6 +28,15 @@ const links = [
 ];
 
 export default function Header() {
+  // Autenticação compartilhada pelo Context API.
+  const {
+    userName,
+    isAuthenticated,
+    logout,
+    authReady,
+  } = useAuth();
+
+  // Estados locais dos menus e drawers.
   const [open, setOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -39,24 +44,9 @@ export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [dadosOpen, setDadosOpen] = useState(false);
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [userName, setUserName] = useState("");
 
   const dropdownRef = useRef(null);
-
-  // Verifica a autenticação usando os cookies corretos.
-  useEffect(() => {
-    const accessToken = Cookies.get(ACCESS_COOKIE);
-    const refreshToken = Cookies.get(REFRESH_COOKIE);
-    const savedName = Cookies.get(USER_NAME_COOKIE);
-
-    // O refresh permanece válido por mais tempo que o access.
-    const authenticated = Boolean(accessToken || refreshToken);
-
-    setIsLoggedIn(authenticated);
-    setUserName(savedName || "");
-  }, []);
 
   // Fecha o dropdown ao clicar fora.
   useEffect(() => {
@@ -74,7 +64,10 @@ export default function Header() {
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
     };
   }, [dropdownOpen]);
 
@@ -90,29 +83,41 @@ export default function Header() {
     };
   }, [open]);
 
+  // Logout utilizando o AuthContext.
   function handleLogout() {
-    // Remove os cookies atuais.
-    Cookies.remove(ACCESS_COOKIE);
-    Cookies.remove(REFRESH_COOKIE);
-    Cookies.remove(USER_NAME_COOKIE);
+    logout();
 
-    // Remove cookies antigos, caso ainda existam.
-    Cookies.remove("seu_token_de_acesso");
-    Cookies.remove("seu_token_refresh");
-
-    setIsLoggedIn(false);
-    setUserName("");
     setDropdownOpen(false);
     setOpen(false);
-
-    window.location.reload();
+    setProfileOpen(false);
+    setDadosOpen(false);
+    setCupomOpen(false);
   }
 
-  const closeLogin = useCallback(() => setLoginOpen(false), []);
-  const closeRegister = useCallback(() => setRegisterOpen(false), []);
-  const closeCupom = useCallback(() => setCupomOpen(false), []);
-  const closeProfile = useCallback(() => setProfileOpen(false), []);
-  const closeDados = useCallback(() => setDadosOpen(false), []);
+  const closeLogin = useCallback(
+    () => setLoginOpen(false),
+    []
+  );
+
+  const closeRegister = useCallback(
+    () => setRegisterOpen(false),
+    []
+  );
+
+  const closeCupom = useCallback(
+    () => setCupomOpen(false),
+    []
+  );
+
+  const closeProfile = useCallback(
+    () => setProfileOpen(false),
+    []
+  );
+
+  const closeDados = useCallback(
+    () => setDadosOpen(false),
+    []
+  );
 
   function openLogin() {
     setRegisterOpen(false);
@@ -122,6 +127,11 @@ export default function Header() {
   function openRegister() {
     setLoginOpen(false);
     setRegisterOpen(true);
+  }
+
+  // Evita mostrar o estado de visitante antes de recuperar a sessão.
+  if (!authReady) {
+    return null;
   }
 
   return (
@@ -154,7 +164,7 @@ export default function Header() {
 
         {/* Ações do cabeçalho */}
         <div className="ml-auto flex shrink-0 items-center gap-4 uppercase tracking-[1px] xl:gap-6">
-          {isLoggedIn ? (
+          {isAuthenticated ? (
             <>
               <button
                 type="button"
@@ -172,7 +182,9 @@ export default function Header() {
                 <button
                   type="button"
                   aria-expanded={dropdownOpen}
-                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  onClick={() =>
+                    setDropdownOpen((prev) => !prev)
+                  }
                   className="flex cursor-pointer items-center gap-2 uppercase tracking-[1px] text-gray-300 transition-colors hover:text-white"
                 >
                   Olá, {userName || "Participante"}!
@@ -309,9 +321,13 @@ export default function Header() {
               </a>
             ))}
 
-            {isLoggedIn ? (
+            {isAuthenticated ? (
               <>
                 <div className="my-2 h-px w-full bg-white/10" />
+
+                <p className="text-sm font-bold text-gray-300">
+                  Olá, {userName || "Participante"}!
+                </p>
 
                 <button
                   type="button"
@@ -370,6 +386,17 @@ export default function Header() {
                   }}
                 >
                   Entrar
+                </button>
+
+                <button
+                  type="button"
+                  className="cursor-pointer text-left transition-colors hover:text-[#FC473D]"
+                  onClick={() => {
+                    setOpen(false);
+                    openRegister();
+                  }}
+                >
+                  Participar
                 </button>
               </>
             )}

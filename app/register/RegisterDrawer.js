@@ -6,7 +6,7 @@ import Drawer from "../Drawer";
 import Field from "../Field";
 import SearchableSelect from "./Search";
 
-import { maskCpf, maskPhone, maskCep } from "../masks";
+import { maskCpf, maskPhone, maskCep } from "../components/masks";
 
 function notifyToast(type, message) {
   if (typeof window === "undefined") return;

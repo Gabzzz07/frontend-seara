@@ -2,8 +2,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Cookies from "js-cookie";
 import { apiFetch } from "./lib/apiFetch.js";
+import { useAuth } from "./context/AuthContext";
 
 import {
   FaChevronUp,
@@ -42,24 +42,15 @@ export default function ProfileDrawer({
   onOpenCupom,
   coupons = [],
 }) {
+  const { userName } = useAuth();
+
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [activeView, setActiveView] = useState("list");
   const [selectedCupom, setSelectedCupom] = useState(null);
-  const [userName, setUserName] = useState("");
 
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const savedName = Cookies.get("user_name");
-
-    if (savedName) {
-      setUserName(
-        decodeURIComponent(savedName).trim().split(/\s+/)[0]
-      );
-    }
-  }, []);
 
   useEffect(() => {
     if (!open) return;

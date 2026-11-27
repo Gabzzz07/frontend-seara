@@ -10,7 +10,7 @@ import {
   FaCircleCheck,
 } from "react-icons/fa6";
 
-import { maskCnpj, maskDate, maskNumber } from "../masks";
+import { maskCnpj, maskDate, maskNumber } from "../components/masks.js";
 import { apiFetch } from "../lib/apiFetch.js";
 import ComponentsD from "./ComponentsD.js";
 

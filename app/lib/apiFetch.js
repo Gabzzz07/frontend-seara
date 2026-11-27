@@ -1,4 +1,3 @@
-
 import Cookies from "js-cookie";
 
 const ACCESS_COOKIE = "access";
@@ -6,8 +5,12 @@ const REFRESH_COOKIE = "refresh";
 
 let refreshPromise = null;
 
+function isBrowser() {
+  return typeof window !== "undefined";
+}
+
 function notifyToast(type, message) {
-  if (typeof window === "undefined") return;
+  if (!isBrowser()) return;
 
   window.dispatchEvent(
     new CustomEvent("app:toast", {
@@ -16,22 +19,46 @@ function notifyToast(type, message) {
   );
 }
 
+function removeSession() {
+  if (!isBrowser()) return;
+
+  Cookies.remove(ACCESS_COOKIE, { path: "/" });
+  Cookies.remove(REFRESH_COOKIE, { path: "/" });
+}
+
+function saveToken(name, value) {
+  if (!isBrowser()) return;
+
+  Cookies.set(name, value, {
+    expires: 7,
+    path: "/",
+    sameSite: "Lax",
+    secure: window.location.protocol === "https:",
+  });
+}
+
 function handleGetResponse(response, method) {
   if (method === "GET" && !response.ok) {
-    notifyToast("error", "Não foi possível carregar as informações.");
+    notifyToast(
+      "error",
+      "Não foi possível carregar as informações."
+    );
   }
 
   return response;
 }
 
 async function refreshAccessToken() {
+  if (!isBrowser()) return null;
+
   const refreshToken = Cookies.get(REFRESH_COOKIE);
 
   if (!refreshToken) {
+    removeSession();
     return null;
   }
 
-  // Evita várias renovações simultâneas.
+  // Evita múltiplas renovações simultâneas.
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
@@ -48,35 +75,32 @@ async function refreshAccessToken() {
         });
 
         if (!refreshResponse.ok) {
-          throw new Error("Não foi possível renovar a sessão.");
+          throw new Error(
+            "Não foi possível renovar a sessão."
+          );
         }
 
         const data = await refreshResponse.json();
 
         if (!data.access) {
-          throw new Error("O servidor não retornou um novo access token.");
+          throw new Error(
+            "O servidor não retornou um novo access token."
+          );
         }
 
-        Cookies.set(ACCESS_COOKIE, data.access, {
-          expires: 7,
-          sameSite: "Lax",
-          secure: window.location.protocol === "https:",
-        });
+        saveToken(ACCESS_COOKIE, data.access);
 
+        // O SimpleJWT pode devolver um novo refresh token
+        // quando a rotação de refresh está habilitada.
         if (data.refresh) {
-          Cookies.set(REFRESH_COOKIE, data.refresh, {
-            expires: 7,
-            sameSite: "Lax",
-            secure: window.location.protocol === "https:",
-          });
+          saveToken(REFRESH_COOKIE, data.refresh);
         }
 
         return data.access;
       } catch (error) {
         console.error("Erro ao renovar o token:", error);
 
-        Cookies.remove(ACCESS_COOKIE);
-        Cookies.remove(REFRESH_COOKIE);
+        removeSession();
 
         return null;
       } finally {
@@ -96,6 +120,8 @@ export async function apiFetch(url, options = {}) {
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
+    } else {
+      headers.delete("Authorization");
     }
 
     return fetch(url, {
@@ -106,9 +132,24 @@ export async function apiFetch(url, options = {}) {
   };
 
   // Primeira tentativa.
-  const accessToken = Cookies.get(ACCESS_COOKIE);
+  const accessToken = isBrowser()
+    ? Cookies.get(ACCESS_COOKIE)
+    : null;
 
-  let response = await makeRequest(accessToken);
+  let response;
+
+  try {
+    response = await makeRequest(accessToken);
+  } catch (error) {
+    console.error("Erro na requisição:", error);
+
+    notifyToast(
+      "error",
+      "Não foi possível conectar ao servidor."
+    );
+
+    throw error;
+  }
 
   // Se não for erro de autenticação, retorna normalmente.
   if (response.status !== 401) {
@@ -119,16 +160,39 @@ export async function apiFetch(url, options = {}) {
   const newAccessToken = await refreshAccessToken();
 
   if (!newAccessToken) {
+    notifyToast(
+      "error",
+      "Sua sessão expirou. Entre novamente."
+    );
+
     return handleGetResponse(response, method);
   }
 
-  // Repete a requisição com o novo token.
+  // Repete a requisição original com o novo token.
   try {
     response = await makeRequest(newAccessToken);
 
+    if (response.status === 401) {
+      removeSession();
+
+      notifyToast(
+        "error",
+        "Sua sessão expirou. Entre novamente."
+      );
+    }
+
     return handleGetResponse(response, method);
   } catch (error) {
-    console.error("Erro ao repetir a requisição:", error);
+    console.error(
+      "Erro ao repetir a requisição:",
+      error
+    );
+
+    notifyToast(
+      "error",
+      "Não foi possível concluir a requisição."
+    );
+
     throw error;
   }
 }
