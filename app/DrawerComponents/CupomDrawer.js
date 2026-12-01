@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import {
   FaXmark,
   FaTrash,
@@ -11,309 +10,68 @@ import {
 } from "react-icons/fa6";
 
 import { maskCnpj, maskDate, maskNumber } from "../components/masks.js";
-import { apiFetch } from "../lib/apiFetch.js";
 import ComponentsD from "./ComponentsD.js";
+import { useCupomDrawer } from "./CupomDrawerLogic.js";
 
 const inputClass =
   "h-14 w-full rounded-md border border-gray-300 bg-white px-5 text-base font-medium outline-none placeholder:text-sm placeholder:font-normal placeholder:text-gray-500 focus:border-[#FC473D] focus:ring-1 focus:ring-[#FC473D]";
 
-const MAX_FILE_MB = 8;
-
-function notifyToast(type, message) {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent("app:toast", { detail: { type, message } })
-    );
-  }
-}
-
-function isValidPurchaseDate(value) {
-  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return false;
-
-  const [day, month, year] = value.split("/").map(Number);
-  const date = new Date(year, month - 1, day);
-
-  if (
-    date.getDate() !== day ||
-    date.getMonth() !== month - 1 ||
-    date.getFullYear() !== year
-  ) {
-    return false;
-  }
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  date.setHours(0, 0, 0, 0);
-
-  return date <= today;
-}
-
 export default function CupomDrawer({ open, onClose }) {
-  const drawerRef = useRef(null);
+  const {
+    drawerRef,
+    fileInputRef,
 
-  const [products, setProducts] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState(false);
-  const [productError, setProductError] = useState("");
+    products,
+    loadingProducts,
+    productError,
+    filteredProducts,
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [productToSelect, setProductToSelect] = useState(null);
-  const [quantity, setQuantity] = useState(1);
-  const [addedProducts, setAddedProducts] = useState([]);
+    searchQuery,
+    setSearchQuery,
+    showDropdown,
+    setShowDropdown,
 
-  const [cnpj, setCnpj] = useState("");
-  const [dataCompra, setDataCompra] = useState("");
-  const [numeroCupom, setNumeroCupom] = useState("");
+    productToSelect,
+    setProductToSelect,
+    quantity,
+    setQuantity,
+    addedProducts,
+    confirmAddProduct,
+    removeProduct,
+    handleSelectProduct,
 
-  const [cupomFile, setCupomFile] = useState(null);
-  const [fileError, setFileError] = useState("");
-  const fileInputRef = useRef(null);
+    cnpj,
+    setCnpj,
+    dataCompra,
+    setDataCompra,
+    numeroCupom,
+    setNumeroCupom,
 
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [showLuckyNumbers, setShowLuckyNumbers] = useState(false);
+    cupomFile,
+    fileError,
+    handleFileChange,
+    removeFile,
 
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
+    showConfirmation,
+    setShowConfirmation,
+    isSuccess,
+    showLuckyNumbers,
+    setShowLuckyNumbers,
 
-  const isPurchaseDateInvalid =
-    dataCompra.length === 10 && !isValidPurchaseDate(dataCompra);
+    submitting,
+    submitError,
+    setSubmitError,
 
-  const isFormValid =
-    cnpj.trim().length > 0 &&
-    isValidPurchaseDate(dataCompra) &&
-    /^\d+$/.test(numeroCupom.trim()) &&
-    addedProducts.length > 0 &&
-    cupomFile !== null &&
-    addedProducts.every(
-      (product) => Number.isInteger(product.qty) && product.qty > 0
-    );
+    isPurchaseDateInvalid,
+    isFormValid,
 
-  useEffect(() => {
-    if (!open) return;
+    handleFinalizeClick,
+    submitCoupon,
+    resetForm,
+    handleClose,
 
-    const fetchProducts = async () => {
-      try {
-        setLoadingProducts(true);
-        setProductError("");
-
-        const response = await apiFetch("/api/promotions/products/");
-        const data = await response.json();
-
-        if (!response.ok) throw new Error(`Erro ${response.status}`);
-
-        setProducts(
-          data.map((product) => ({
-            id: product.id,
-            name: product.name,
-            isAccelerator: product.is_accelerator,
-            multiplier: product.multiplier,
-          }))
-        );
-      } catch (error) {
-        console.error("Erro ao buscar produtos:", error);
-        setProductError(
-          "Não foi possível carregar os produtos. Tente novamente."
-        );
-      } finally {
-        setLoadingProducts(false);
-      }
-    };
-
-    fetchProducts();
-  }, [open]);
-
-  const resetForm = () => {
-    setSearchQuery("");
-    setShowDropdown(false);
-    setProductToSelect(null);
-    setQuantity(1);
-    setAddedProducts([]);
-    setCnpj("");
-    setDataCompra("");
-    setNumeroCupom("");
-    setCupomFile(null);
-    setFileError("");
-    setShowConfirmation(false);
-    setShowLuckyNumbers(false);
-    setIsSuccess(false);
-    setSubmitError("");
-    setProductError("");
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleClose = () => {
-    resetForm();
-    onClose();
-  };
-
-  const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const handleSelectProduct = (product) => {
-    setProductToSelect(product);
-    setQuantity(1);
-    setShowDropdown(false);
-    setSearchQuery("");
-  };
-
-  const confirmAddProduct = () => {
-    if (!productToSelect) return;
-
-    setAddedProducts((previous) => [
-      ...previous,
-      { ...productToSelect, qty: quantity },
-    ]);
-
-    setProductToSelect(null);
-  };
-
-  const removeProduct = (index) => {
-    setAddedProducts((previous) =>
-      previous.filter((_, i) => i !== index)
-    );
-  };
-
-  const handleFinalizeClick = () => {
-    if (!cnpj.trim()) return setSubmitError("Informe o CNPJ.");
-
-    if (!isValidPurchaseDate(dataCompra)) {
-      return setSubmitError(
-        "Informe uma data de compra válida e não futura."
-      );
-    }
-
-    if (!/^\d+$/.test(numeroCupom.trim())) {
-      return setSubmitError("Informe um número de cupom válido.");
-    }
-
-    if (!addedProducts.length) {
-      return setSubmitError("Adicione pelo menos um produto.");
-    }
-
-    if (!cupomFile) {
-      setFileError("A imagem do cupom fiscal é obrigatória.");
-      return setSubmitError(
-        "Anexe a imagem do cupom fiscal para continuar."
-      );
-    }
-
-    if (
-      !addedProducts.every(
-        (product) => Number.isInteger(product.qty) && product.qty > 0
-      )
-    ) {
-      return setSubmitError("Confira a quantidade dos produtos.");
-    }
-
-    setSubmitError("");
-    setFileError("");
-    setShowConfirmation(true);
-  };
-
-  const submitCoupon = async () => {
-    if (submitting) return;
-
-    if (!cupomFile) {
-      setFileError("A imagem do cupom fiscal é obrigatória.");
-      setSubmitError("Anexe a imagem do cupom fiscal para continuar.");
-      setShowConfirmation(false);
-      return;
-    }
-
-    if (!isFormValid) {
-      setSubmitError("Confira os dados e anexe a imagem do cupom.");
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-      setSubmitError("");
-
-      const [day, month, year] = dataCompra.split("/");
-      const formData = new FormData();
-
-      formData.append("cnpj", cnpj);
-      formData.append("purchase_date", `${year}-${month}-${day}`);
-      formData.append("invoice_number", numeroCupom);
-
-      formData.append(
-        "items",
-        JSON.stringify(
-          addedProducts.map((product) => ({
-            product: product.id,
-            quantity: product.qty,
-          }))
-        )
-      );
-
-      formData.append("image", cupomFile);
-
-      const response = await apiFetch("/api/promotions/invoices/", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          data?.error ||
-          data?.detail ||
-          "Não foi possível cadastrar o cupom. Confira os dados e tente novamente.";
-
-        throw new Error(
-          typeof message === "string"
-            ? message
-            : "Verifique os dados informados e tente novamente."
-        );
-      }
-
-      setShowConfirmation(false);
-      setIsSuccess(true);
-      notifyToast("success", "Cupom cadastrado com sucesso!");
-    } catch (error) {
-      console.error("Erro ao cadastrar cupom:", error);
-
-      const message = error.message || "Erro ao cadastrar o cupom.";
-      setSubmitError(message);
-      notifyToast("error", message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0] ?? null;
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setCupomFile(null);
-      setFileError("Envie uma imagem do cupom fiscal.");
-      e.target.value = "";
-      return;
-    }
-
-    if (file.size > MAX_FILE_MB * 1024 * 1024) {
-      setCupomFile(null);
-      setFileError(`O arquivo deve ter no máximo ${MAX_FILE_MB}MB.`);
-      e.target.value = "";
-      return;
-    }
-
-    setFileError("");
-    setSubmitError("");
-    setCupomFile(file);
-  };
-
-  const removeFile = () => {
-    setCupomFile(null);
-    setFileError("A imagem do cupom fiscal é obrigatória.");
-
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+    MAX_FILE_MB,
+  } = useCupomDrawer({ open, onClose });
 
   if (!open) return null;
 
@@ -411,7 +169,10 @@ export default function CupomDrawer({ open, onClose }) {
                   onFocus={() => setShowDropdown(true)}
                   placeholder="Digite aqui o nome do produto"
                   className={inputClass}
-                  style={{ color: "black", WebkitTextFillColor: "black" }}
+                  style={{
+                    color: "black",
+                    WebkitTextFillColor: "black",
+                  }}
                 />
 
                 {showDropdown && searchQuery && (
@@ -433,9 +194,11 @@ export default function CupomDrawer({ open, onClose }) {
                           className="w-full border-b border-gray-100 px-4 py-4 text-left text-sm font-bold text-gray-700 hover:bg-[#FFD400] hover:text-black"
                         >
                           {product.name}
+
                           {product.isAccelerator && (
                             <span className="ml-1 text-[#FC473D]">
-                              | PRODUTO ACELERADOR • VALE {product.multiplier}X
+                              | PRODUTO ACELERADOR • VALE{" "}
+                              {product.multiplier}X
                             </span>
                           )}
                         </button>
@@ -449,7 +212,9 @@ export default function CupomDrawer({ open, onClose }) {
                 )}
 
                 {productError && !showDropdown && (
-                  <p className="mt-2 text-sm text-red-600">{productError}</p>
+                  <p className="mt-2 text-sm text-red-600">
+                    {productError}
+                  </p>
                 )}
               </div>
 
@@ -466,7 +231,10 @@ export default function CupomDrawer({ open, onClose }) {
                         className="relative flex items-center justify-between gap-4 rounded-md bg-[#FC473D] p-4 text-white"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-bold">{product.name}</p>
+                          <p className="text-sm font-bold">
+                            {product.name}
+                          </p>
+
                           <p className="mt-2 text-xs text-white/90">
                             Quantidade: {product.qty}
                           </p>
@@ -480,8 +248,12 @@ export default function CupomDrawer({ open, onClose }) {
                                 <br />
                                 acelerador
                               </span>
+
                               <span className="mt-1 flex items-baseline gap-1">
-                                <span className="text-[9px] font-bold">vale</span>
+                                <span className="text-[9px] font-bold">
+                                  vale
+                                </span>
+
                                 <span className="text-lg font-black leading-none">
                                   {product.multiplier}x
                                 </span>
@@ -506,6 +278,7 @@ export default function CupomDrawer({ open, onClose }) {
                     <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-gray-500">
                       <FaPlus size={22} />
                     </span>
+
                     <p className="text-sm font-medium text-gray-600">
                       Nenhum produto adicionado
                     </p>
@@ -527,6 +300,7 @@ export default function CupomDrawer({ open, onClose }) {
                   <span className="absolute -top-2 left-3 z-[1] bg-[#F2F2F2] px-1 text-xs font-bold text-gray-600">
                     CNPJ*
                   </span>
+
                   <input
                     type="text"
                     value={cnpj}
@@ -537,7 +311,10 @@ export default function CupomDrawer({ open, onClose }) {
                     inputMode="numeric"
                     placeholder="Digite"
                     className={inputClass}
-                    style={{ color: "black", WebkitTextFillColor: "black" }}
+                    style={{
+                      color: "black",
+                      WebkitTextFillColor: "black",
+                    }}
                   />
                 </label>
 
@@ -546,6 +323,7 @@ export default function CupomDrawer({ open, onClose }) {
                     <span className="absolute -top-2 left-3 z-[1] bg-[#F2F2F2] px-1 text-xs font-bold text-gray-600">
                       Data da compra*
                     </span>
+
                     <input
                       type="text"
                       value={dataCompra}
@@ -561,7 +339,10 @@ export default function CupomDrawer({ open, onClose }) {
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                           : ""
                       }`}
-                      style={{ color: "black", WebkitTextFillColor: "black" }}
+                      style={{
+                        color: "black",
+                        WebkitTextFillColor: "black",
+                      }}
                     />
                   </label>
 
@@ -579,8 +360,12 @@ export default function CupomDrawer({ open, onClose }) {
                   <span className="hidden sm:inline">
                     Número do Cupom Fiscal (COO, SAT, DANFE, Extrato)*
                   </span>
-                  <span className="sm:hidden">Número do cupom fiscal*</span>
+
+                  <span className="sm:hidden">
+                    Número do cupom fiscal*
+                  </span>
                 </span>
+
                 <input
                   type="text"
                   value={numeroCupom}
@@ -591,7 +376,10 @@ export default function CupomDrawer({ open, onClose }) {
                   inputMode="numeric"
                   placeholder="Digite"
                   className={inputClass}
-                  style={{ color: "black", WebkitTextFillColor: "black" }}
+                  style={{
+                    color: "black",
+                    WebkitTextFillColor: "black",
+                  }}
                 />
               </label>
 
@@ -610,9 +398,11 @@ export default function CupomDrawer({ open, onClose }) {
                     size={18}
                     className="shrink-0 text-gray-500"
                   />
+
                   <span className="flex-1 truncate text-sm text-gray-700">
                     {cupomFile.name}
                   </span>
+
                   <button
                     type="button"
                     onClick={removeFile}
@@ -632,9 +422,11 @@ export default function CupomDrawer({ open, onClose }) {
                     size={22}
                     className="text-[#251F21]"
                   />
+
                   <span className="text-sm font-medium text-[#251F21] underline underline-offset-2">
                     Envie a imagem do seu cupom fiscal *
                   </span>
+
                   <span className="text-xs text-gray-500">
                     Seu arquivo deve ter no máximo {MAX_FILE_MB}MB
                   </span>
